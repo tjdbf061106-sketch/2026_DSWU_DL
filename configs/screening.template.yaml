@@ -1,0 +1,21 @@
+# Copy to configs/screening.local.yaml and adjust paths before an actual run.
+# This template intentionally does not select a final disease or target.
+input:
+  chembl_archive: ../chembl_37_id_smiles.zip
+  id_column: chembl_id
+  smiles_column: smiles
+sampling:
+  seed_namespace: w13
+  sample_size: 512
+filters:
+  max_ro5_violations: 1
+  representatives_per_scaffold: 2
+solubility_baseline:
+  training_data: ../reference/teacher_example/delaney-processed.csv
+  logS_threshold: -4.0
+  model_label: teaching_baseline_esol_mlp
+output:
+  directory: experiment/screening
+
+# Target-specific QSAR, ADMET and GNINA settings are intentionally separate.
+# Populate them only after the disease/target and co-crystal structure are chosen.

@@ -1,5 +1,7 @@
 # AI 기반 Virtual Screening 기말 프로젝트
 
+> 수업 파이프라인을 반영한 실행 준비 문서는 [docs/final_project_preparation.md](docs/final_project_preparation.md)에 있습니다. 수업 예제 결과는 실제 결과와 분리되어 있으며, 보고서 검증 Skill은 [skill/screening-report/SKILL.md](skill/screening-report/SKILL.md)입니다.
+
 딥러닝/AI 모델을 이용해 화합물 후보를 단계적으로 평가하고, **실제 계산 결과**에 근거해 신약 후보를 우선순위화하는 기말 프로젝트용 저장소입니다. 이 저장소는 Solar Pro4가 `skill/`의 지침과 `experiment/`의 증거 파일을 읽어 최종 보고서를 재현할 수 있도록 설계합니다.
 
 > 현재는 제출용 골격 단계입니다. 질병·타겟·PDB 구조·모델·필터 기준이 확정되기 전에는 예측 수치나 최종 후보를 기록하지 않습니다.
@@ -19,6 +21,7 @@
 ├── docs/          # 요구사항, 계획 및 의사결정 기록
 ├── experiment/    # 실제 실행의 입력 목록, 결과 CSV, 도표, 메타데이터
 ├── report/        # Solar Pro4가 작성한 최종 PDF 또는 DOCX
+├── reference/     # 수업 예제와 실제 결과를 분리해 설명하는 참고 기록
 ├── scripts/       # 전처리·예측·통합·시각화 실행 코드
 ├── skill/         # Solar Pro4 보고서 생성을 위한 지침과 증거 연결표
 ├── .gitignore

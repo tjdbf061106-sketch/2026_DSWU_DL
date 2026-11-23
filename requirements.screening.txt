@@ -1,0 +1,4 @@
+# Teaching-pipeline dependencies. Install into a separate conda environment.
+rdkit
+numpy
+scikit-learn
