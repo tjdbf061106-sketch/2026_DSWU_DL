@@ -28,3 +28,10 @@ checkpoints/
 # Keep documented final deliverables, but ignore temporary office files
 ~$*.docx
 report/*.tmp
+
+# Local run configuration generated per machine
+configs/*.local.yaml
+
+# Course material kept locally, not redistributed through this public repo
+/기말프로젝트_*.md
+/기말프로젝트_*.pdf

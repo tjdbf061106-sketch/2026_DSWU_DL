@@ -1,5 +1,7 @@
 # AI 기반 Virtual Screening 기말 프로젝트
 
+> 이 PC의 실행 환경 구성과 실측 자원은 [docs/environment_setup.md](docs/environment_setup.md)에 있습니다.
+>
 > 수업 파이프라인을 반영한 실행 준비 문서는 [docs/final_project_preparation.md](docs/final_project_preparation.md)에 있습니다. 수업 예제 결과는 실제 결과와 분리되어 있으며, 보고서 검증 Skill은 [skill/screening-report/SKILL.md](skill/screening-report/SKILL.md)입니다.
 
 딥러닝/AI 모델을 이용해 화합물 후보를 단계적으로 평가하고, **실제 계산 결과**에 근거해 신약 후보를 우선순위화하는 기말 프로젝트용 저장소입니다. 이 저장소는 Solar Pro4가 `skill/`의 지침과 `experiment/`의 증거 파일을 읽어 최종 보고서를 재현할 수 있도록 설계합니다.
@@ -68,11 +70,12 @@ flowchart TB
 
 ## 시작 순서
 
-1. [docs/project_plan.md](docs/project_plan.md)의 미확정 항목(질병, 타겟, PDB 구조, 계산 자원)을 결정합니다.
-2. `configs/project.template.yaml`을 `configs/project.local.yaml`로 복사하고 실제 경로·시드·임계값을 입력합니다. `project.local.yaml`은 Git에 올리지 않습니다.
-3. 원자료의 출처, 추출일, 라이선스와 범위를 `experiment/inputs_manifest.csv`에 기록합니다.
-4. 작은 샘플로 스크립트를 검증한 뒤, 실제 결과를 `experiment/`에 보존합니다.
-5. `skill/SKILL.md`를 Solar Pro4에 제공해 `report/final_report.docx` 또는 `report/final_report.pdf`를 생성합니다.
+1. `powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1`로 실행 환경을 만들고 `scripts/check_environment.py`로 자원·입력을 확인합니다.
+2. [docs/project_plan.md](docs/project_plan.md)의 미확정 항목(질병, 타겟, PDB 구조, 계산 자원)을 결정합니다.
+3. `configs/project.template.yaml`을 `configs/project.local.yaml`로 복사하고 실제 경로·시드·임계값을 입력합니다. `project.local.yaml`은 Git에 올리지 않습니다.
+4. 원자료의 출처, 추출일, 라이선스와 범위를 `experiment/inputs_manifest.csv`에 기록합니다.
+5. 작은 샘플로 스크립트를 검증한 뒤, 실제 결과를 `experiment/`에 보존합니다.
+6. `skill/SKILL.md`를 Solar Pro4에 제공해 `report/final_report.docx` 또는 `report/final_report.pdf`를 생성합니다.
 
 ## 실제 실행 후 보존할 파일
 
