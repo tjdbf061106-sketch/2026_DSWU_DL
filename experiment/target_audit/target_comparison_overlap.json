@@ -1,0 +1,8 @@
+{
+  "shared_compounds": 3288,
+  "fraction_of_TYK2_also_in_JAK1": 0.555,
+  "fraction_of_JAK1_also_in_TYK2": 0.321,
+  "median_pchembl_delta": 0.62,
+  "fraction_differing_over_1_log": 0.538,
+  "interpretation": "A high shared fraction means the two training sets are not independent; a large delta fraction means selectivity is still learnable."
+}

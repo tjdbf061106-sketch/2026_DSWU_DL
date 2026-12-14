@@ -1,0 +1,3 @@
+label,target_chembl_id,unique_compounds,unique_scaffolds,scaffolds_per_compound,assays,pchembl_median,pchembl_stdev,active_ge_7,inactive_lt_6,active_to_inactive_ratio
+TYK2,CHEMBL3553,5920,2290,0.387,454,7.72,1.228,4236,488,8.7
+JAK1,CHEMBL2835,10256,3864,0.377,583,8.02,1.288,7475,842,8.9

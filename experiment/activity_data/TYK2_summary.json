@@ -1,0 +1,23 @@
+{
+  "target_chembl_id": "CHEMBL3553",
+  "label": "TYK2",
+  "accessed_at_utc": "2026-12-14T17:17:31+00:00",
+  "filter": "standard_type in ['IC50', 'Ki', 'Kd']; relation '='; units nM; pchembl_value present; no validity comment",
+  "raw_records": 10313,
+  "invalid_smiles_dropped": 0,
+  "unique_compounds": 5920,
+  "assays": 454,
+  "standard_type_counts": {
+    "IC50": 5487,
+    "Kd": 3221,
+    "Ki": 1605
+  },
+  "pchembl_median_of_medians": 7.72,
+  "pchembl_min": 4.3,
+  "pchembl_max": 10.8,
+  "pchembl_stdev": 1.228,
+  "compounds_with_repeat_measurements": 2530,
+  "median_spread_of_repeats": 0.0,
+  "compounds_above_pchembl_7": 4236,
+  "output_file": "experiment/activity_data/TYK2_activities.csv"
+}
