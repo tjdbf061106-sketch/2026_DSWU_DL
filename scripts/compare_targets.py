@@ -76,11 +76,12 @@ def main() -> None:
 
     for record in (first, second):
         record.pop("_smiles")
-    out_csv = args.output_dir / "target_comparison.csv"
+    pair = f"{first['label']}_vs_{second['label']}"
+    out_csv = args.output_dir / f"target_comparison_{pair}.csv"
     with out_csv.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(first))
         writer.writeheader(); writer.writerows([first, second])
-    (args.output_dir / "target_comparison_overlap.json").write_text(
+    (args.output_dir / f"target_comparison_{pair}_overlap.json").write_text(
         json.dumps(overlap, indent=2) + "\n", encoding="utf-8")
 
     print(json.dumps({"targets": [first, second], "overlap": overlap}, indent=2, ensure_ascii=False))

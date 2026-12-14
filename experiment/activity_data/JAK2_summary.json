@@ -1,0 +1,23 @@
+{
+  "target_chembl_id": "CHEMBL2971",
+  "label": "JAK2",
+  "accessed_at_utc": "2026-12-14T17:35:04+00:00",
+  "filter": "standard_type in ['IC50', 'Ki', 'Kd']; relation '='; units nM; pchembl_value present; no validity comment",
+  "raw_records": 17783,
+  "invalid_smiles_dropped": 0,
+  "unique_compounds": 12478,
+  "assays": 861,
+  "standard_type_counts": {
+    "IC50": 14160,
+    "Kd": 290,
+    "Ki": 3333
+  },
+  "pchembl_median_of_medians": 7.36,
+  "pchembl_min": 3.84,
+  "pchembl_max": 10.97,
+  "pchembl_stdev": 1.3,
+  "compounds_with_repeat_measurements": 3418,
+  "median_spread_of_repeats": 0.0,
+  "compounds_above_pchembl_7": 7749,
+  "output_file": "experiment/activity_data/JAK2_activities.csv"
+}

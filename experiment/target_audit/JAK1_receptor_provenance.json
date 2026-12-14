@@ -1,0 +1,10 @@
+{
+  "accessed_at_utc": "2026-12-14T17:31:49+00:00",
+  "uniprot": "P23458",
+  "filter": "X-RAY DIFFRACTION; resolution <= 2.0 A; ligand >= 0.25 kDa",
+  "sources": {
+    "search": "https://search.rcsb.org/rcsbsearch/v2/query",
+    "data": "https://data.rcsb.org/graphql"
+  },
+  "note": "Evidence for a receptor choice. Mutations and residue spans are reported, not filtered out."
+}
