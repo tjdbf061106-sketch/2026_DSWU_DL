@@ -1,0 +1,11 @@
+{
+  "source_rows_seen": 2897819,
+  "deterministic_sample_requested": 512,
+  "deterministic_sample_obtained": 512,
+  "ro5_pass": 453,
+  "unique_scaffolds": 442,
+  "representatives": 449,
+  "representatives_per_scaffold": 2,
+  "max_ro5_violations": 1,
+  "status": "success"
+}

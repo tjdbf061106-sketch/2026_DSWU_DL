@@ -1,0 +1,68 @@
+{
+  "recorded_at_utc": "2026-12-14T16:55:28+00:00",
+  "repo_root": "C:\\Users\\UserK\\DL",
+  "hardware": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+    "python_version": "3.10.11",
+    "python_executable": "C:\\Users\\UserK\\DL\\.venv\\Scripts\\python.exe",
+    "logical_cores": 8,
+    "physical_cores": 4,
+    "total_ram_gb": 7.72,
+    "available_ram_gb": 1.01
+  },
+  "accelerators": {
+    "torch": "not installed",
+    "nvidia_smi": "not found"
+  },
+  "core_packages": {
+    "rdkit": "2026.9.2",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.9",
+    "scikit-learn": "1.7.2",
+    "PyYAML": "6.0.4",
+    "psutil": "7.2.2"
+  },
+  "optional_packages": {
+    "torch": "not installed",
+    "admet-ai": "not installed",
+    "chemprop": "not installed"
+  },
+  "external_tools": {
+    "docker": "not found on PATH",
+    "git": "git version 2.54.0.windows.1"
+  },
+  "local_inputs": [
+    {
+      "path": "data/chembl/chembl_37_id_smiles.zip",
+      "status": "present",
+      "size_bytes": 51048306,
+      "sha256": "fc7552122ff73bde8e7483ade70959aaede2b8c9e7998c4585812f2309d82416"
+    },
+    {
+      "path": "data/teacher_example_zip/delaney-processed.csv",
+      "status": "present",
+      "size_bytes": 96699,
+      "sha256": "8c06a76f0c6487d29ab0f903e6a7a7139f189ab3c1178f159c8be8964602f189"
+    },
+    {
+      "path": "data/receptor/protein.pdb",
+      "status": "present",
+      "size_bytes": 206499,
+      "sha256": "55746b38d8d54c420d38ee1c37f5a716f6c4bc0f425740881d891c1ab6ae801b"
+    },
+    {
+      "path": "data/receptor/ligand.sdf",
+      "status": "present",
+      "size_bytes": 1797,
+      "sha256": "d0b7c10181df629c3f68c58f467e15613ba74c160f981bddc5dc3989edf6fb18"
+    }
+  ],
+  "git": {
+    "commit": "5d911e073ed47328bd5e05f8fc66120c9f75cd5e",
+    "branch": "main",
+    "dirty": true,
+    "remote": "https://github.com/tjdbf061106-sketch/2026_DSWU_DL.git"
+  }
+}

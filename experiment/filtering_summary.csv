@@ -1,3 +1,9 @@
 run_id,stage,input_rows,output_rows,excluded_rows,criterion,status,notes
-admet_ai_cpu_5core,ADMET-AI throughput benchmark,10000,10000,0,"No filtering; prediction throughput measurement only",completed,"CPU affinity limited to five logical CPUs; see benchmark_admet_5core_metadata.json."
-gnina_cpu_5core_single_ligand,GNINA single-ligand docking benchmark,1,1,0,"No filtering; CPU docking timing measurement only",completed,"Five CPU cores, exhaustiveness 8, and fixed seed 20261118; see benchmark_gnina_5core_metadata.json."
+admet_ai_cpu_5core,ADMET-AI throughput benchmark,10000,10000,0,No filtering; prediction throughput measurement only,completed,CPU affinity limited to five logical CPUs; see benchmark_admet_5core_metadata.json.
+gnina_cpu_5core_single_ligand,GNINA single-ligand docking benchmark,1,1,0,No filtering; CPU docking timing measurement only,completed,"Five CPU cores, exhaustiveness 8, and fixed seed 20261118; see benchmark_gnina_5core_metadata.json."
+w13_screening_512_rep2,Deterministic sampling,2897819,512,2897307,"SHA-256 key over 'w13:<chembl_id>', 512 smallest",completed,Target-independent; not a druglikeness judgement.
+w13_screening_512_rep2,Validity and canonical duplicates,512,512,0,RDKit parse + canonical SMILES de-duplication,completed,0 invalid SMILES and 0 canonical duplicates in this sample.
+w13_screening_512_rep2,Lipinski Ro5,512,453,59,"Ro5 violations <= 1 (MW<=500, logP<=5, HBD<=5, HBA<=10)",completed,Oral-absorption heuristic only; not binding or efficacy.
+w13_screening_512_rep2,Murcko scaffold grouping,453,442,11,"Bemis-Murcko scaffold, unique scaffold count",completed,Acyclic structures group together.
+w13_screening_512_rep2,Scaffold representatives,453,449,4,"Up to 2 per scaffold, lowest SHA-256 key first",completed,Representative status is not an activity ranking.
+w13_screening_512_rep2,Solubility baseline,449,124,325,predicted logS >= -4.0,completed,"teaching_baseline_esol_mlp, scaffold split, test MAE 0.700 / R2 0.846."
