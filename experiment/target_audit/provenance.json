@@ -1,0 +1,40 @@
+{
+  "accessed_at_utc": "2026-12-14T17:09:51+00:00",
+  "sources": {
+    "open_targets": "https://api.platform.opentargets.org/api/v4/graphql",
+    "chembl": "https://www.ebi.ac.uk/chembl/api/data/activity.json",
+    "rcsb_search": "https://search.rcsb.org/rcsbsearch/v2/query",
+    "rcsb_entry": "https://data.rcsb.org/rest/v1/core/entry/"
+  },
+  "queried_diseases": [
+    {
+      "queried_name": "non-small cell lung carcinoma",
+      "id": "MONDO_0005233",
+      "name": "non-small cell lung carcinoma"
+    },
+    {
+      "queried_name": "Alzheimer disease",
+      "id": "MONDO_0004975",
+      "name": "Alzheimer disease"
+    },
+    {
+      "queried_name": "type 2 diabetes mellitus",
+      "id": "MONDO_0005148",
+      "name": "type 2 diabetes mellitus"
+    },
+    {
+      "queried_name": "rheumatoid arthritis",
+      "id": "MONDO_0008383",
+      "name": "rheumatoid arthritis"
+    },
+    {
+      "queried_name": "triple-negative breast cancer",
+      "id": "MONDO_0005494",
+      "name": "triple-negative breast carcinoma"
+    }
+  ],
+  "targets_per_disease": 5,
+  "chembl_strict_filter": "IC50/Ki/Kd; relation '='; units nM; value present; no validity comment",
+  "rcsb_filter": "X-RAY DIFFRACTION; resolution <= 2.5 A; nonpolymer entity present; heaviest ligand >= 0.25 kDa; best resolution first",
+  "note": "Evidence only. No disease or target is selected by this script."
+}
