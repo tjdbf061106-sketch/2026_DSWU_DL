@@ -572,6 +572,71 @@ def figure_admet() -> Path:
     return save(fig, "admet_flags")
 
 
+# --------------------------------------------------------------------------
+# Figure: how far the shortlist sits from anything the model learned from
+# --------------------------------------------------------------------------
+
+def figure_domain() -> Path:
+    """Nearest-training-neighbour similarity, candidates against known drugs.
+
+    The strongest caveat this pipeline carries, stated as a number. The drugs
+    already licensed against this target were measured against it, so they sit
+    inside the training set and score 1.0; that is what "the model has seen
+    this" looks like. The shortlist sits at 0.27, which is what extrapolation
+    looks like. Both are nearest-neighbour Tanimoto on the fingerprint the
+    model itself consumes, so they are the same quantity on one axis.
+    """
+    import numpy as np
+    import pandas as pd
+
+    candidates = pd.read_csv(REPO / "experiment/screening_full/final_candidates.csv")
+    approved = pd.read_csv(
+        REPO / "experiment/screening_full/admet_reference/final_candidates.csv")
+    summary = read_json("experiment/screening_full/applicability_summary.json")
+    cut = summary["near_threshold"]
+
+    values = candidates["nearest_training_tanimoto"].dropna().to_numpy()
+    reference = approved["nearest_training_tanimoto"].dropna().to_numpy()
+
+    fig, ax = plt.subplots(figsize=(8.8, 5.0))
+    bins = np.arange(0.0, 1.0 + 0.025, 0.025)
+    ax.hist(values, bins=bins, color=BLUE, edgecolor=SURFACE, linewidth=0.6)
+
+    ax.axvline(cut, color=INK_SOFT, linewidth=1.2, linestyle=(0, (4, 3)), zorder=4)
+    top = ax.get_ylim()[1]
+    ax.annotate(f"{cut:.2f} 미만 = 외삽\n후보의 {summary['slices']['all']['extrapolated_percent']:.0f}%",
+                xy=(cut, top * 0.97), xytext=(-8, 0), textcoords="offset points",
+                ha="right", va="top", fontsize=9, color=INK_SOFT, linespacing=1.5)
+
+    # The 15 approved drugs as individual marks: a histogram of fifteen points
+    # would invent a shape it does not have.
+    y = top * 0.055
+    ax.scatter(reference, np.full(len(reference), y), s=70, color=ORANGE,
+               zorder=5, clip_on=False, linewidths=0.8, edgecolors=SURFACE)
+
+    ax.annotate(f"후보 {len(values):,}개\n중앙 {np.median(values):.2f}",
+                xy=(np.median(values), top * 0.62), xytext=(16, 0),
+                textcoords="offset points", ha="left", va="center",
+                fontsize=9.5, color=BLUE, linespacing=1.5)
+    ax.annotate(f"승인 JAK 억제제 {len(reference)}종\n중앙 {np.median(reference):.2f}",
+                xy=(np.median(reference), y), xytext=(-14, 34),
+                textcoords="offset points", ha="right", va="bottom",
+                fontsize=9.5, color=ORANGE, linespacing=1.5,
+                arrowprops=dict(arrowstyle="-", color=ORANGE, linewidth=1.0,
+                                shrinkA=0, shrinkB=6))
+
+    ax.set_xlim(0, 1.0)
+    ax.set_xlabel("학습 화합물과의 최근접 Tanimoto 유사도 (Morgan r=2, 2048 bit)")
+    ax.set_ylabel("화합물 수")
+    ax.yaxis.set_major_formatter(
+        matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    recede(ax)
+    ax.set_title("후보는 모델이 배운 범위 밖에 있다\n"
+                 "승인 약물은 학습 집합 안에 있어 1.0 — 외삽이 아닌 보간의 모습",
+                 pad=14, linespacing=1.5)
+    return save(fig, "applicability_domain")
+
+
 FIGURES = {
     "activity_parity": figure_activity_parity,
     "model_cost": figure_model_cost,
@@ -580,6 +645,7 @@ FIGURES = {
     "model_applicability": figure_applicability,
     "selectivity_distribution": figure_selectivity,
     "admet_flags": figure_admet,
+    "applicability_domain": figure_domain,
 }
 
 

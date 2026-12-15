@@ -1,0 +1,41 @@
+{
+  "computed_at_utc": "2026-12-15T18:24:15+00:00",
+  "method": "Tanimoto to the nearest training compound, Morgan radius 2 / 2048 bits -- the model's own features",
+  "near_threshold": 0.4,
+  "training_set": {
+    "file": "experiment/activity_data/JAK1_activities.csv",
+    "compounds": 10256
+  },
+  "slices": {
+    "top_100": {
+      "compounds": 15,
+      "median": 1.0,
+      "p10": 0.8468,
+      "extrapolated": 1,
+      "extrapolated_percent": 6.7
+    },
+    "top_500": {
+      "compounds": 15,
+      "median": 1.0,
+      "p10": 0.8468,
+      "extrapolated": 1,
+      "extrapolated_percent": 6.7
+    },
+    "all": {
+      "compounds": 15,
+      "median": 1.0,
+      "p10": 0.8468,
+      "extrapolated": 1,
+      "extrapolated_percent": 6.7
+    },
+    "admet_clear": {
+      "compounds": 6,
+      "median": 1.0,
+      "p10": 0.6285,
+      "extrapolated": 1,
+      "extrapolated_percent": 16.7
+    }
+  },
+  "note": "A low similarity means the prediction is an extrapolation and should not be trusted on its own; it is not evidence the compound is inactive. Docking is the independent check.",
+  "output": "experiment/screening_full/admet_reference/final_candidates.csv"
+}

@@ -1,0 +1,56 @@
+{
+  "computed_at_utc": "2026-12-15T18:26:16+00:00",
+  "method": "Tanimoto to the nearest training compound, Morgan radius 2 / 2048 bits -- the model's own features",
+  "near_threshold": 0.4,
+  "training_set": {
+    "file": "experiment/activity_data/JAK1_activities.csv",
+    "compounds": 10256
+  },
+  "slices": {
+    "top_100": {
+      "compounds": 100,
+      "median": 0.2759,
+      "p10": 0.2071,
+      "extrapolated": 75,
+      "extrapolated_percent": 75.0
+    },
+    "top_500": {
+      "compounds": 500,
+      "median": 0.2677,
+      "p10": 0.2117,
+      "extrapolated": 390,
+      "extrapolated_percent": 78.0
+    },
+    "all": {
+      "compounds": 2000,
+      "median": 0.268,
+      "p10": 0.2135,
+      "extrapolated": 1620,
+      "extrapolated_percent": 81.0
+    },
+    "admet_clear": {
+      "compounds": 277,
+      "median": 0.2549,
+      "p10": 0.1942,
+      "extrapolated": 219,
+      "extrapolated_percent": 79.1
+    }
+  },
+  "training_compounds_in_shortlist": {
+    "count": 236,
+    "percent": 11.8,
+    "in_top_100": 20,
+    "note": "recalled, not discovered -- report them apart from the novel candidates"
+  },
+  "retrospective_check": {
+    "compounds_with_both_measurements": 175,
+    "pearson_selectivity": 0.505,
+    "mae_selectivity": 0.343,
+    "measured_selective": 174,
+    "measured_selective_percent": 99.4,
+    "measured_tenfold_selective": 172,
+    "caveat": "these compounds carry training labels, so this checks the ranking machinery, not whether the model generalises"
+  },
+  "note": "A low similarity means the prediction is an extrapolation and should not be trusted on its own; it is not evidence the compound is inactive. Docking is the independent check.",
+  "output": "experiment/screening_full/final_candidates.csv"
+}
