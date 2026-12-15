@@ -1,0 +1,89 @@
+{
+  "prepared_at_utc": "2026-12-15T17:00:53+00:00",
+  "input": {
+    "file": "experiment/screening/solubility.csv",
+    "sha256": "247c3119b1027e1ce922823cccd659524cb670c4e112851dfb824465b1555008",
+    "filter": "passes_logS_threshold == True"
+  },
+  "output": {
+    "path": "experiment/docking/ligands_logS_pass.sdf",
+    "sha256": "59eb8199a0e981cf964245482a360ba3d106e8152af5e131515b1f4922423f17"
+  },
+  "settings": {
+    "embedding": "RDKit ETKDGv3",
+    "seed": 13,
+    "max_embedding_attempts": 3,
+    "embed_max_iterations": 200,
+    "molecule_time_budget_seconds": 20.0,
+    "conformers_per_molecule": 1,
+    "hydrogens": "explicit, added before embedding"
+  },
+  "counts": {
+    "requested": 124,
+    "written": 123,
+    "failed": 1,
+    "reread_ok": 123
+  },
+  "force_field_used": {
+    "MMFF94": 118,
+    "UFF": 5
+  },
+  "molecular_weight": {
+    "min": 171.27,
+    "median": 320.39,
+    "max": 584.07
+  },
+  "failures": [
+    {
+      "id": "CHEMBL3742157",
+      "smiles": "CO[C@@]12OC[C@@H](O)[C@]1(C)CC[C@@H]1C2=C[C@H]2OC(=O)[C@]3(C)[C@H]2[C@]12CC[C@@]3(O)OC2",
+      "reason": "embedding_timed_out",
+      "seconds": 24.07
+    }
+  ],
+  "timing_seconds": 31.5,
+  "seconds_per_molecule": 0.254,
+  "slowest_molecules": [
+    {
+      "id": "CHEMBL3742157",
+      "seconds": 24.07
+    },
+    {
+      "id": "CHEMBL4949003",
+      "seconds": 0.57
+    },
+    {
+      "id": "CHEMBL5000862",
+      "seconds": 0.38
+    },
+    {
+      "id": "CHEMBL4762239",
+      "seconds": 0.22
+    },
+    {
+      "id": "CHEMBL6064272",
+      "seconds": 0.18
+    },
+    {
+      "id": "CHEMBL4550310",
+      "seconds": 0.16
+    },
+    {
+      "id": "CHEMBL3672822",
+      "seconds": 0.15
+    },
+    {
+      "id": "CHEMBL5918120",
+      "seconds": 0.14
+    },
+    {
+      "id": "CHEMBL4971947",
+      "seconds": 0.14
+    },
+    {
+      "id": "CHEMBL5313816",
+      "seconds": 0.12
+    }
+  ],
+  "note": "Neutral forms as given by the source SMILES; no pH-dependent protonation was applied. GNINA searches ligand torsions, so one starting conformer per molecule is sufficient."
+}

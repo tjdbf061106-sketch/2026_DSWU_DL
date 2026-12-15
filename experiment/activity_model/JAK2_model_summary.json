@@ -1,0 +1,43 @@
+{
+  "label": "JAK2",
+  "trained_at_utc": "2026-12-15T17:02:27+00:00",
+  "source_file": "experiment/activity_data/JAK2_activities.csv",
+  "compounds_loaded": 12478,
+  "compounds_featurised": 12478,
+  "skipped": 0,
+  "split": "Bemis-Murcko scaffold; fold = sha256(scaffold) % 10; test=0, valid=1, train>=2",
+  "split_sizes": {
+    "train": 9894,
+    "valid": 1153,
+    "test": 1431
+  },
+  "scaffold_overlap_between_splits": 0,
+  "seed": 13,
+  "epochs_max": 60,
+  "batch_size": 64,
+  "torch_version": "2.14.1+cpu",
+  "device": "cpu",
+  "deterministic_mode": true,
+  "torch_threads": 1,
+  "models_trained": [
+    "morgan_fp_mlp"
+  ],
+  "results": {
+    "morgan_fp_mlp": {
+      "test": {
+        "n": 1431,
+        "rmse": 0.7396,
+        "mae": 0.5555,
+        "r2": 0.5371,
+        "pearson": 0.7514
+      },
+      "valid_best_rmse": 0.7744,
+      "epochs_run": 27
+    }
+  },
+  "timings": {
+    "morgan_fp_mlp_seconds": 46.8
+  },
+  "selected_model": "morgan_fp_mlp",
+  "note": "Predicted pChEMBL is a model estimate, not a measured binding affinity and not evidence of clinical efficacy."
+}

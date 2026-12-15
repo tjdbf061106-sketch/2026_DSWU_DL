@@ -1,0 +1,52 @@
+{
+  "label": "JAK1",
+  "trained_at_utc": "2026-12-14T19:22:58+00:00",
+  "source_file": "experiment/activity_data/JAK1_activities.csv",
+  "compounds_loaded": 10256,
+  "compounds_featurised": 10256,
+  "skipped": 0,
+  "split": "Bemis-Murcko scaffold; fold = sha256(scaffold) % 10; test=0, valid=1, train>=2",
+  "split_sizes": {
+    "train": 8077,
+    "valid": 980,
+    "test": 1199
+  },
+  "scaffold_overlap_between_splits": 0,
+  "seed": 13,
+  "epochs_max": 60,
+  "batch_size": 64,
+  "torch_version": "2.14.1+cpu",
+  "device": "cpu",
+  "deterministic_mode": true,
+  "torch_threads": 1,
+  "results": {
+    "morgan_fp_mlp": {
+      "test": {
+        "n": 1199,
+        "rmse": 0.6608,
+        "mae": 0.4887,
+        "r2": 0.7341,
+        "pearson": 0.8607
+      },
+      "valid_best_rmse": 0.6704,
+      "epochs_run": 41
+    },
+    "message_passing_gnn": {
+      "test": {
+        "n": 1199,
+        "rmse": 0.6583,
+        "mae": 0.4924,
+        "r2": 0.7361,
+        "pearson": 0.8584
+      },
+      "valid_best_rmse": 0.6708,
+      "epochs_run": 60
+    }
+  },
+  "timings": {
+    "morgan_fp_mlp_seconds": 61.5,
+    "message_passing_gnn_seconds": 547.7
+  },
+  "selected_model": "message_passing_gnn",
+  "note": "Predicted pChEMBL is a model estimate, not a measured binding affinity and not evidence of clinical efficacy."
+}

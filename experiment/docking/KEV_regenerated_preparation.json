@@ -1,0 +1,35 @@
+{
+  "prepared_at_utc": "2026-12-15T06:05:51+00:00",
+  "input": {
+    "file": "inline",
+    "smiles": "COc1ccc(Cl)cc1-c1nn(C)cc1NC(=O)c1cncc2cn(C)nc12"
+  },
+  "output": {
+    "path": "experiment/docking/KEV_regenerated.sdf",
+    "sha256": "58d9c6d2a6db3382b29cda3d6acdf34064a0a5f70ca098c052e8499a684aa530"
+  },
+  "settings": {
+    "embedding": "RDKit ETKDGv3",
+    "seed": 13,
+    "max_embedding_attempts": 10,
+    "conformers_per_molecule": 1,
+    "hydrogens": "explicit, added before embedding"
+  },
+  "counts": {
+    "requested": 1,
+    "written": 1,
+    "failed": 0,
+    "reread_ok": 1
+  },
+  "force_field_used": {
+    "MMFF94": 1
+  },
+  "molecular_weight": {
+    "min": 396.84,
+    "median": 396.84,
+    "max": 396.84
+  },
+  "failures": [],
+  "timing_seconds": 0.54,
+  "note": "Neutral forms as given by the source SMILES; no pH-dependent protonation was applied. GNINA searches ligand torsions, so one starting conformer per molecule is sufficient."
+}

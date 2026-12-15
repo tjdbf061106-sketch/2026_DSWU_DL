@@ -1,0 +1,174 @@
+{
+  "prepared_at_utc": "2026-12-15T06:02:26+00:00",
+  "source": {
+    "entry": "6N7A",
+    "file": "data/receptor/rcsb_6n7a/6n7a.pdb",
+    "sha256": "01b977c4a368854660d413b175666446294ed1254f324775b783f497994454cb",
+    "download_url": "https://files.rcsb.org/download/6N7A.pdb"
+  },
+  "selection": {
+    "chain": "B",
+    "reason": "chain with fewer unmodelled residues; see chain_audit",
+    "ligand_code": "KEV",
+    "ligand_residue_number": 1202
+  },
+  "receptor": {
+    "path": "experiment/receptor/6N7A_B_receptor.pdb",
+    "sha256": "2607b6afc30af217b5b377d7adb8c0cd1ab6699fe20ce32e0d10fcafc24d1c76",
+    "atoms_written": 2355,
+    "alternate_conformation_atoms_dropped": 8,
+    "waters_and_additives_removed": 286,
+    "modified_residues_kept": [
+      "PTR1034",
+      "PTR1035"
+    ]
+  },
+  "reference_ligand": {
+    "path": "experiment/receptor/6N7A_B_KEV_reference.sdf",
+    "sha256": "0cea950e2edb11b0d69fd68d9e4f6171855bb02b241cb9a35cc2f5a96e409caa",
+    "url": "https://models.rcsb.org/v1/6n7a/ligand?auth_asym_id=B&auth_seq_id=1202&encoding=sdf",
+    "atoms": 28,
+    "bonds": 31,
+    "rdkit_parse": "ok",
+    "smiles": "COc1ccc(Cl)cc1-c1nn(C)cc1NC(=O)c1cncc2cn(C)nc12",
+    "formula": "C19H17ClN6O2",
+    "molecular_weight": 396.84,
+    "heavy_atoms": 28
+  },
+  "docking_box": {
+    "autobox_padding_angstrom": 4.0,
+    "center": [
+      12.985,
+      25.442,
+      21.448
+    ],
+    "size": [
+      16.251,
+      18.554,
+      13.209
+    ]
+  },
+  "chain_audit": {
+    "A": {
+      "protein_atoms": 2284,
+      "residues_modelled": 278,
+      "residue_span": "865-1154",
+      "missing_residues": 26,
+      "missing_residue_numbers": [
+        851,
+        852,
+        853,
+        854,
+        855,
+        856,
+        857,
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        913,
+        914,
+        915,
+        916,
+        917,
+        946,
+        947,
+        948,
+        949,
+        950,
+        1094,
+        1095
+      ],
+      "missing_near_binding_site": [],
+      "ligand_atoms": 28,
+      "binding_site_residues": [
+        "LEU881",
+        "GLY882",
+        "GLU883",
+        "GLY884",
+        "GLY887",
+        "LYS888",
+        "VAL889",
+        "ALA906",
+        "LYS908",
+        "VAL938",
+        "MET956",
+        "GLU957",
+        "PHE958",
+        "LEU959",
+        "GLY962",
+        "SER963",
+        "GLU966",
+        "ARG1007",
+        "ASN1008",
+        "LEU1010",
+        "GLY1020",
+        "ASP1021"
+      ],
+      "modified_residues": [
+        "PTR1034",
+        "PTR1035"
+      ],
+      "min_distance_modified_to_ligand_angstrom": 18.78,
+      "alternate_conformation_atoms": 52,
+      "solvent_atoms": 320,
+      "unexpected_heteroatoms": []
+    },
+    "B": {
+      "protein_atoms": 2363,
+      "residues_modelled": 294,
+      "residue_span": "851-1154",
+      "missing_residues": 10,
+      "missing_residue_numbers": [
+        913,
+        914,
+        915,
+        916,
+        917,
+        946,
+        947,
+        948,
+        949,
+        950
+      ],
+      "missing_near_binding_site": [],
+      "ligand_atoms": 28,
+      "binding_site_residues": [
+        "LEU881",
+        "GLY882",
+        "GLU883",
+        "GLY884",
+        "GLY887",
+        "LYS888",
+        "VAL889",
+        "ALA906",
+        "LYS908",
+        "VAL938",
+        "MET956",
+        "GLU957",
+        "PHE958",
+        "LEU959",
+        "GLY962",
+        "SER963",
+        "GLU966",
+        "ARG1007",
+        "ASN1008",
+        "LEU1010",
+        "GLY1020",
+        "ASP1021"
+      ],
+      "modified_residues": [
+        "PTR1034",
+        "PTR1035"
+      ],
+      "min_distance_modified_to_ligand_angstrom": 18.81,
+      "alternate_conformation_atoms": 16,
+      "solvent_atoms": 286,
+      "unexpected_heteroatoms": []
+    }
+  },
+  "note": "Prepared for GNINA --autobox_ligand. Redock the reference ligand and check the RMSD before docking any new compound."
+}
