@@ -71,8 +71,18 @@
 
 - [x] `skill/SKILL.md`, `skill/screening-report/SKILL.md` 초안 존재
 - [x] `.opencode/skills/` 등록본 존재
+- [ ] **SKILL.md의 깨진 참조 4개 수정** (2026-12-16 확인) — 이대로면 Solar Pro4가
+      없는 파일을 찾다가 재현에 실패한다. 5단계 산출물 확정 후 한 번에 고칠 것:
+      | 참조 경로 | 실제 |
+      |---|---|
+      | `experiment/run_metadata.json` | `experiment/run_environment.json` |
+      | `experiment/screening_results.csv` | 없음 — `screening/`·`screening_full/` 로 대체 |
+      | `experiment/candidate_ranking.csv` | 없음 — `screening_full/selectivity_shortlist.csv` 예정 |
+      | `target_selection_audit/results/chembl_activity_count_audit.csv` | `experiment/chembl_activity_count_audit.csv` |
 - [ ] 실제 결과에 맞게 SKILL.md 갱신 (검산 규칙·중단 조건)
-- [ ] matplotlib 그림 생성 — 단계별 후보 수, 점수 분포, 최종 구조
+- [x] matplotlib 그림 — 활성 모델 정확도(`activity_parity`), 모델 비용 대비 성능(`model_cost`)
+- [ ] matplotlib 그림 — 깔때기·물성 분포 (코드 작성 완료, 전체 스크리닝 결과 대기)
+- [ ] matplotlib 그림 — 선택성 분포, 최종 후보 구조
 - [ ] OpenCode 설치
 - [ ] Upstage Solar Pro 4 API 키 발급 (**사용자가 직접**)
 - [ ] Solar Pro 4로 보고서 생성 → `report/final_report.docx`
