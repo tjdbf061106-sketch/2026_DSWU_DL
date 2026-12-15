@@ -1,0 +1,16 @@
+chembl_id,name,max_phase,canonical_smiles
+CHEMBL3655081,Abrocitinib,4.0,CCCS(=O)(=O)N[C@H]1C[C@@H](N(C)c2ncnc3[nH]ccc23)C1
+CHEMBL2105759,Baricitinib,4.0,CCS(=O)(=O)N1CC(CC#N)(n2cc(-c3ncnc4[nH]ccc34)cn2)C1
+CHEMBL4594382,Deuruxolitinib Phosphate,4.0,O=P(O)(O)O.[2H]C1([2H])C([C@@H](CC#N)n2cc(-c3ncnc4[nH]ccc34)cn2)C([2H])([2H])C([2H])([2H])C1([2H])[2H]
+CHEMBL3301607,Filgotinib,4.0,O=C(Nc1nc2cccc(-c3ccc(CN4CCS(=O)(=O)CC4)cc3)n2n1)C1CC1
+CHEMBL4298167,Filgotinib Maleate,4.0,O=C(Nc1nc2cccc(-c3ccc(CN4CCS(=O)(=O)CC4)cc3)n2n1)C1CC1.O=C(O)/C=C\C(=O)O
+CHEMBL1078178,Momelotinib,4.0,N#CCNC(=O)c1ccc(-c2ccnc(Nc3ccc(N4CCOCC4)cc3)n2)cc1
+CHEMBL6068336,Momelotinib Dihydrochloride Monohydrate,4.0,Cl.Cl.N#CCNC(=O)c1ccc(-c2ccnc(Nc3ccc(N4CCOCC4)cc3)n2)cc1.O
+CHEMBL1795071,Ruxolitinib Phosphate,4.0,N#CC[C@H](C1CCCC1)n1cc(-c2ncnc3[nH]ccc23)cn1.O=P(O)(O)O
+CHEMBL5315119,Upadacitinib Hemihydrate,4.0,CC[C@@H]1CN(C(=O)NCC(F)(F)F)C[C@@H]1c1cnc2cnc3[nH]ccc3n12.CC[C@@H]1CN(C(=O)NCC(F)(F)F)C[C@@H]1c1cnc2cnc3[nH]ccc3n12.O
+CHEMBL4297477,Brepocitinib,3.0,Cn1cc(Nc2nccc(N3C[C@H]4CC[C@@H](C3)N4C(=O)[C@@H]3CC3(F)F)n2)cn1
+CHEMBL3622820,Itacitinib,3.0,N#CCC1(n2cc(-c3ncnc4[nH]ccc34)cn2)CN(C2CCN(C(=O)c3ccnc(C(F)(F)F)c3F)CC2)C1
+CHEMBL4116008,Cerdulatinib,2.0,CCS(=O)(=O)N1CCN(c2ccc(Nc3ncc(C(N)=O)c(NC4CC4)n3)cc2)CC1
+CHEMBL4577523,Golidocitinib,2.0,COc1nn(C)cc1Nc1nccc(-c2c[nH]c3c(NC(=O)[C@@H](C)N4CCN(C)CC4)cccc23)n1
+CHEMBL3301606,Solcitinib,2.0,CC1(C)CN(C(=O)c2ccc(-c3cccc4nc(NC(=O)C5CC5)nn34)cc2)C1
+CHEMBL2106468,Tricetamide,1.0,CCN(CC)C(=O)CNC(=O)c1cc(OC)c(OC)c(OC)c1

@@ -6,6 +6,10 @@ configs/project.local.yaml
 
 # Python environment and caches
 .venv/
+# ADMET-AI pins torch 2.5 and numpy 1.26; installing it beside the training
+# environment would downgrade both and change the numbers the activity models
+# were recorded with, so it gets an environment of its own.
+.venv-admet/
 venv/
 __pycache__/
 *.py[cod]

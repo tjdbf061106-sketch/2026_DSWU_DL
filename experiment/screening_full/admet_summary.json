@@ -1,0 +1,148 @@
+{
+  "predicted_at_utc": "2026-12-15T18:19:57+00:00",
+  "tool": {
+    "name": "ADMET-AI",
+    "version": "1.4.0",
+    "environment": ".venv-admet (torch 2.5, numpy 1.26)",
+    "note": "kept apart from the training environment on purpose"
+  },
+  "input": {
+    "file": "experiment/screening_full/selectivity_shortlist.csv",
+    "compounds": 2000
+  },
+  "endpoints_returned": 98,
+  "flag_rule": "worse than 90% of DrugBank approved drugs on that endpoint",
+  "rules": [
+    {
+      "endpoint": "hERG",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.8216,
+      "median_percentile": 79.8,
+      "flagged": 371,
+      "flagged_share_percent": 18.6,
+      "rationale": "hERG 차단은 QT 연장·부정맥 위험."
+    },
+    {
+      "endpoint": "DILI",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.9161,
+      "median_percentile": 83.7,
+      "flagged": 628,
+      "flagged_share_percent": 31.4,
+      "rationale": "약물유발 간손상. JAK 억제제는 간수치 모니터링이 필요한 계열."
+    },
+    {
+      "endpoint": "AMES",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.3557,
+      "median_percentile": 72.3,
+      "flagged": 218,
+      "flagged_share_percent": 10.9,
+      "rationale": "변이원성. 양성이면 개발 초기에 탈락하는 항목."
+    },
+    {
+      "endpoint": "Carcinogens_Lagunin",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.1983,
+      "median_percentile": 58.3,
+      "flagged": 69,
+      "flagged_share_percent": 3.5,
+      "rationale": "발암성 예측."
+    },
+    {
+      "endpoint": "ClinTox",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.4486,
+      "median_percentile": 85.4,
+      "flagged": 786,
+      "flagged_share_percent": 39.3,
+      "rationale": "임상 독성으로 중단된 약물과의 유사성."
+    },
+    {
+      "endpoint": "Bioavailability_Ma",
+      "direction": "higher",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.8472,
+      "median_percentile": 60.0,
+      "flagged": 4,
+      "flagged_share_percent": 0.2,
+      "rationale": "경구 생체이용률. 류마티스관절염은 경구 투여가 표준."
+    },
+    {
+      "endpoint": "HIA_Hou",
+      "direction": "higher",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.9979,
+      "median_percentile": 57.8,
+      "flagged": 7,
+      "flagged_share_percent": 0.4,
+      "rationale": "장관 흡수."
+    },
+    {
+      "endpoint": "Solubility_AqSolDB",
+      "direction": "higher",
+      "flag_percentile": 90.0,
+      "median_prediction": -4.3351,
+      "median_percentile": 25.1,
+      "flagged": 317,
+      "flagged_share_percent": 15.8,
+      "rationale": "수용해도. 낮으면 제형화가 어렵다."
+    },
+    {
+      "endpoint": "BBB_Martins",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.6531,
+      "median_percentile": 42.3,
+      "flagged": 1,
+      "flagged_share_percent": 0.1,
+      "rationale": "뇌혈관장벽 투과. 말초 표적이라 중추 노출은 이득 없이 위험만 더한다."
+    },
+    {
+      "endpoint": "CYP3A4_Veith",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.7413,
+      "median_percentile": 89.1,
+      "flagged": 913,
+      "flagged_share_percent": 45.6,
+      "rationale": "CYP3A4 저해는 병용약물 상호작용을 만든다."
+    },
+    {
+      "endpoint": "CYP2D6_Veith",
+      "direction": "lower",
+      "flag_percentile": 90.0,
+      "median_prediction": 0.1039,
+      "median_percentile": 62.6,
+      "flagged": 56,
+      "flagged_share_percent": 2.8,
+      "rationale": "CYP2D6 저해. 위와 같은 이유."
+    }
+  ],
+  "flag_distribution": {
+    "0": 277,
+    "1": 690,
+    "2": 591,
+    "3": 291,
+    "4": 131,
+    "5": 19,
+    "6": 1
+  },
+  "counts": {
+    "compounds": 2000,
+    "flags_at_most_2": 1558,
+    "no_flags": 277
+  },
+  "timings": {
+    "model_load_seconds": 0.8,
+    "prediction_seconds": 76.5,
+    "molecules_per_second": 26.15
+  },
+  "output": "experiment/screening_full/admet_predictions.csv",
+  "note": "ADMET values are model predictions, not measurements. Flags mark compounds to examine, not compounds known to be unsafe."
+}

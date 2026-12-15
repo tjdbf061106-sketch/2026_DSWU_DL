@@ -509,6 +509,69 @@ def figure_selectivity() -> Path:
     return save(fig, "selectivity_distribution")
 
 
+# --------------------------------------------------------------------------
+# Figure: which ADMET concerns belong to the compounds, not to the drug class
+# --------------------------------------------------------------------------
+
+def figure_admet() -> Path:
+    """Flag rates for the candidates beside the approved drugs for this target.
+
+    A flag rate on its own says nothing: judged against an absolute 0.5, nine
+    of nine approved JAK inhibitors failed on liver injury, which measures the
+    chemical class rather than the compound. Read against the same approved
+    drugs, an endpoint only counts as a liability where the candidates are
+    flagged more often than the drugs already on the market are.
+    """
+    candidates = read_json("experiment/screening_full/admet_summary.json")
+    reference = read_json("experiment/screening_full/admet_reference/admet_summary.json")
+    by_endpoint = {r["endpoint"]: r for r in reference["rules"]}
+
+    rows = []
+    for rule in candidates["rules"]:
+        name = rule["endpoint"]
+        if name not in by_endpoint:
+            continue
+        rows.append((name, rule["flagged_share_percent"],
+                     by_endpoint[name]["flagged_share_percent"]))
+    rows.sort(key=lambda r: r[1] - r[2])
+
+    names = [r[0] for r in rows]
+    candidate_rate = [r[1] for r in rows]
+    approved_rate = [r[2] for r in rows]
+    positions = list(range(len(rows)))
+
+    fig, ax = plt.subplots(figsize=(8.6, 0.46 * len(rows) + 2.4))
+
+    for y, (c, a) in enumerate(zip(candidate_rate, approved_rate)):
+        ax.plot([a, c], [y, y], color=GRID, linewidth=2.4, zorder=1,
+                solid_capstyle="round")
+    ax.scatter(approved_rate, positions, s=95, color=ORANGE, linewidths=0, zorder=3)
+    ax.scatter(candidate_rate, positions, s=95, color=BLUE, linewidths=0, zorder=3)
+
+    # Named once, at the row where the two are furthest apart, instead of a
+    # legend: with two series there is nothing a legend adds here.
+    widest = max(positions, key=lambda y: abs(candidate_rate[y] - approved_rate[y]))
+    ax.annotate(f"후보 {candidates['input']['compounds']:,}개",
+                xy=(candidate_rate[widest], widest), xytext=(0, 13),
+                textcoords="offset points", ha="center", va="bottom",
+                fontsize=9, color=BLUE)
+    ax.annotate(f"승인 JAK 억제제 {reference['input']['compounds']}종",
+                xy=(approved_rate[widest], widest), xytext=(0, 13),
+                textcoords="offset points", ha="center", va="bottom",
+                fontsize=9, color=ORANGE)
+
+    ax.set_yticks(positions)
+    ax.set_yticklabels(names, fontsize=9.5)
+    ax.set_xlim(-3, max(max(candidate_rate), max(approved_rate)) * 1.18)
+    ax.set_xlabel("경고를 받은 비율 (%)")
+    ax.grid(axis="y", visible=False)
+    recede(ax)
+    ax.set_title("승인 약물보다 후보가 더 걸리는 항목만 실제 문제다\n"
+                 f"기준: 승인 약물의 {candidates['rules'][0]['flag_percentile']:.0f}%보다 나쁠 때 경고",
+                 pad=14, linespacing=1.5)
+    return save(fig, "admet_flags")
+
+
 FIGURES = {
     "activity_parity": figure_activity_parity,
     "model_cost": figure_model_cost,
@@ -516,6 +579,7 @@ FIGURES = {
     "property_distributions": figure_properties,
     "model_applicability": figure_applicability,
     "selectivity_distribution": figure_selectivity,
+    "admet_flags": figure_admet,
 }
 
 
