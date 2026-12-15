@@ -138,6 +138,11 @@ def main() -> None:
     # everything it has not seen.
     primary_edges = np.arange(3.0, 12.0001, 0.1)
     primary_histogram = np.zeros(len(primary_edges) - 1, dtype=np.int64)
+    # Selectivity among compounds that cleared the potency floor, kept apart
+    # from selectivity across everything. A compound can look selective merely
+    # by being weak on both targets, and only this histogram excludes those --
+    # so only this one can be marked with the shortlist cut.
+    eligible_histogram = np.zeros(len(edges) - 1, dtype=np.int64)
     scored = invalid = below_floor = 0
     primary_sum = selectivity_sum = 0.0
 
@@ -167,6 +172,10 @@ def main() -> None:
 
             histogram += np.histogram(selectivity, bins=edges)[0]
             primary_histogram += np.histogram(primary_pred, bins=primary_edges)[0]
+            eligible_mask = primary_pred >= args.min_primary
+            if eligible_mask.any():
+                eligible_histogram += np.histogram(
+                    selectivity[eligible_mask], bins=edges)[0]
             scored += len(rows)
             primary_sum += float(primary_pred.sum())
             selectivity_sum += float(selectivity.sum())
@@ -240,6 +249,8 @@ def main() -> None:
         "selectivity_histogram": {
             "bin_edges": [round(float(e), 2) for e in edges],
             "counts": histogram.tolist(),
+            "counts_eligible": eligible_histogram.tolist(),
+            "eligible_means": f"predicted {args.primary} >= {args.min_primary}",
         },
         f"predicted_{args.primary}_histogram": {
             "bin_edges": [round(float(e), 2) for e in primary_edges],

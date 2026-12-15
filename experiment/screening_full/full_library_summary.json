@@ -1,0 +1,237 @@
+{
+  "run_id": "full_library_parallel",
+  "screened_at_utc": "2026-12-15T17:38:12+00:00",
+  "archive": {
+    "name": "chembl_37_id_smiles.zip",
+    "path": "data/chembl/chembl_37_id_smiles.zip"
+  },
+  "settings": {
+    "workers": 4,
+    "shards": 16,
+    "shard_rule": "row_number % shards == shard_index",
+    "shards_resumed": 0,
+    "max_ro5_violations": 1,
+    "representatives_per_scaffold": 2,
+    "row_limit": null,
+    "seed_namespace": "w13"
+  },
+  "counts": {
+    "source_rows_seen": 2897819,
+    "invalid_smiles": 15,
+    "ro5_rejected": 395765,
+    "ro5_pass": 2502039,
+    "unique_scaffolds": 781760,
+    "canonical_duplicates": 50,
+    "representatives": 1050446
+  },
+  "balance_check": {
+    "rule": "rows_seen == invalid_smiles + ro5_rejected + ro5_pass",
+    "accounted": 2897819,
+    "balanced": true,
+    "per_shard_balanced": true
+  },
+  "shards": [
+    {
+      "invalid_smiles": 0,
+      "ro5": 24676,
+      "pass": 156437,
+      "rows_seen": 181113,
+      "index": 0,
+      "seconds": 309.0,
+      "part_file": "shard_000.csv",
+      "resumed": false,
+      "accounted": 181113,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 3,
+      "ro5": 24738,
+      "pass": 156372,
+      "rows_seen": 181113,
+      "index": 1,
+      "seconds": 309.7,
+      "part_file": "shard_001.csv",
+      "resumed": false,
+      "accounted": 181113,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 0,
+      "ro5": 24884,
+      "pass": 156230,
+      "rows_seen": 181114,
+      "index": 2,
+      "seconds": 310.9,
+      "part_file": "shard_002.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24808,
+      "pass": 156305,
+      "rows_seen": 181114,
+      "index": 3,
+      "seconds": 309.7,
+      "part_file": "shard_003.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24620,
+      "pass": 156493,
+      "rows_seen": 181114,
+      "index": 4,
+      "seconds": 309.0,
+      "part_file": "shard_004.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24751,
+      "pass": 156362,
+      "rows_seen": 181114,
+      "index": 5,
+      "seconds": 302.9,
+      "part_file": "shard_005.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 2,
+      "ro5": 24779,
+      "pass": 156333,
+      "rows_seen": 181114,
+      "index": 6,
+      "seconds": 303.9,
+      "part_file": "shard_006.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 2,
+      "ro5": 24655,
+      "pass": 156457,
+      "rows_seen": 181114,
+      "index": 7,
+      "seconds": 306.9,
+      "part_file": "shard_007.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24604,
+      "pass": 156509,
+      "rows_seen": 181114,
+      "index": 8,
+      "seconds": 317.2,
+      "part_file": "shard_008.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24564,
+      "pass": 156549,
+      "rows_seen": 181114,
+      "index": 9,
+      "seconds": 320.3,
+      "part_file": "shard_009.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 0,
+      "ro5": 24873,
+      "pass": 156241,
+      "rows_seen": 181114,
+      "index": 10,
+      "seconds": 322.1,
+      "part_file": "shard_010.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 0,
+      "ro5": 24990,
+      "pass": 156124,
+      "rows_seen": 181114,
+      "index": 11,
+      "seconds": 323.2,
+      "part_file": "shard_011.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24502,
+      "pass": 156611,
+      "rows_seen": 181114,
+      "index": 12,
+      "seconds": 311.4,
+      "part_file": "shard_012.csv",
+      "resumed": false,
+      "accounted": 181114,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 0,
+      "ro5": 24765,
+      "pass": 156348,
+      "rows_seen": 181113,
+      "index": 13,
+      "seconds": 312.6,
+      "part_file": "shard_013.csv",
+      "resumed": false,
+      "accounted": 181113,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24762,
+      "pass": 156350,
+      "rows_seen": 181113,
+      "index": 14,
+      "seconds": 312.2,
+      "part_file": "shard_014.csv",
+      "resumed": false,
+      "accounted": 181113,
+      "balanced": true
+    },
+    {
+      "invalid_smiles": 1,
+      "ro5": 24794,
+      "pass": 156318,
+      "rows_seen": 181113,
+      "index": 15,
+      "seconds": 312.5,
+      "part_file": "shard_015.csv",
+      "resumed": false,
+      "accounted": 181113,
+      "balanced": true
+    }
+  ],
+  "timings": {
+    "screening_seconds": 1254.2,
+    "merge_seconds": 20.5,
+    "total_seconds": 1274.8,
+    "molecules_per_second": 2310.4
+  },
+  "outputs": {
+    "representatives": "data/screening_full/representatives.csv",
+    "note": "Shard and representative files are intermediates and stay out of the repo."
+  }
+}
