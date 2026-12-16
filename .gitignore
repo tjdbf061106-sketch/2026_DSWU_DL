@@ -47,3 +47,8 @@ configs/*.local.yaml
 # Course material kept locally, not redistributed through this public repo
 /기말프로젝트_*.md
 /기말프로젝트_*.pdf
+
+# BAZE gateway credentials — the key lives in the BAZE_API_KEY environment
+# variable, never in a file the repository tracks.
+.baze/
+.opencode/auth.json
