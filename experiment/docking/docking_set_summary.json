@@ -1,0 +1,22 @@
+{
+  "built_at_utc": "2026-12-15T18:44:38+00:00",
+  "sources": {
+    "candidates": "experiment/screening_full/final_candidates.csv",
+    "approved": "experiment/screening_full/approved_jak1_drugs.csv"
+  },
+  "roles": {
+    "candidate": 400,
+    "positive_known": 40,
+    "negative_implausible": 30,
+    "positive_approved": 9
+  },
+  "total": 479,
+  "selection": {
+    "novel_requested": 400,
+    "known_requested": 40,
+    "implausible_requested": 30,
+    "max_admet_flags": 3
+  },
+  "how_to_read": "Compare the four roles. Approved drugs failing to score well means the setup is wrong. Implausible controls scoring like the approved drugs means docking did not filter, and the shortlist is unsupported.",
+  "output": "experiment/docking/docking_set.csv"
+}

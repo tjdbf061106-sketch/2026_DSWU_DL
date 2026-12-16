@@ -55,13 +55,35 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def require_docker() -> dict:
-    """Fail early and legibly rather than inside a container that will not start."""
+def require_runtime(binary: str | None, gpu: bool) -> dict:
+    """Settle how GNINA will be invoked, and fail now rather than mid-run.
+
+    Two ways in, one set of docking parameters. Locally GNINA ships only as a
+    container image; on a GPU host -- Colab, say -- the release binary runs
+    directly and the CNN rescoring that gives GNINA its advantage is actually
+    affordable. Both paths go through the same argument list below, so a run
+    on either can be compared with a run on the other.
+    """
+    if binary:
+        path = Path(binary)
+        resolved = shutil.which(binary) if not path.exists() else str(path)
+        if resolved is None:
+            raise SystemExit(f"gnina binary not found: {binary}")
+        version = subprocess.run([resolved, "--version"], capture_output=True,
+                                 text=True, encoding="utf-8", errors="replace")
+        if version.returncode != 0:
+            raise SystemExit(
+                f"{resolved} --version failed:\n{version.stderr.strip()}\n"
+                "  A CUDA build needs a matching driver; check nvidia-smi.")
+        return {"mode": "binary", "binary": resolved, "gpu": gpu,
+                "gnina_version": (version.stdout or "").strip().splitlines()[0]
+                if version.stdout else ""}
+
     if shutil.which("docker") is None:
         raise SystemExit(
-            "docker not found on PATH.\n"
-            "  GNINA only ships as a container image. Install Docker Desktop,\n"
-            "  then: docker pull " + IMAGE)
+            "docker not found on PATH, and no --gnina-binary given.\n"
+            "  Either install Docker Desktop and: docker pull " + IMAGE + "\n"
+            "  or pass --gnina-binary with a GNINA release build.")
     probe = subprocess.run(["docker", "image", "inspect", IMAGE],
                            capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
@@ -70,29 +92,42 @@ def require_docker() -> dict:
                          f"  run: docker pull {IMAGE}")
     version = subprocess.run(["docker", "--version"], capture_output=True,
                              text=True, encoding="utf-8", errors="replace")
-    return {"docker_version": (version.stdout or "").strip(), "image": IMAGE}
+    return {"mode": "docker", "gpu": False,
+            "docker_version": (version.stdout or "").strip(), "image": IMAGE}
 
 
 def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
-              *, cpu: int, exhaustiveness: int, num_modes: int, seed: int,
-              autobox_padding: float, log_stem: Path) -> dict:
-    """One GNINA run inside the container, with the repo bind-mounted at /work."""
+              *, runtime: dict, cpu: int, exhaustiveness: int, num_modes: int,
+              seed: int, autobox_padding: float, log_stem: Path) -> dict:
+    """One GNINA run, container or binary, with identical docking parameters."""
     out_sdf.unlink(missing_ok=True)
-    mount = f"type=bind,src={REPO},dst=/work"
-    command = [
-        "docker", "run", "--pull=never", "--rm",
-        f"--cpus={cpu}", "--mount", mount, IMAGE, "gnina",
-        "-r", f"/work/{receptor}",
-        "-l", f"/work/{ligands}",
-        "--autobox_ligand", f"/work/{autobox}",
+    use_gpu = bool(runtime.get("gpu"))
+
+    if runtime["mode"] == "binary":
+        # Paths stay as they are; the binary sees the real filesystem.
+        prefix = [runtime["binary"]]
+        def at(p): return str(REPO / p)
+        out_arg = str(out_sdf)
+    else:
+        mount = f"type=bind,src={REPO},dst=/work"
+        prefix = ["docker", "run", "--pull=never", "--rm",
+                  f"--cpus={cpu}", "--mount", mount, IMAGE, "gnina"]
+        def at(p): return f"/work/{p}"
+        out_arg = f"/work/{out_sdf.relative_to(REPO).as_posix()}"
+
+    command = prefix + [
+        "-r", at(receptor),
+        "-l", at(ligands),
+        "--autobox_ligand", at(autobox),
         "--autobox_add", str(autobox_padding),
         "--cpu", str(cpu),
-        "--no_gpu",
         "--exhaustiveness", str(exhaustiveness),
         "--num_modes", str(num_modes),
         "--seed", str(seed),
-        "--out", f"/work/{out_sdf.relative_to(REPO).as_posix()}",
+        "--out", out_arg,
     ]
+    if not use_gpu:
+        command.insert(len(prefix), "--no_gpu")
     started = time.perf_counter()
     completed = subprocess.run(command, capture_output=True, text=True,
                                encoding="utf-8", errors="replace")
@@ -109,7 +144,7 @@ def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
         "seconds": round(elapsed, 2),
         "settings": {"cpu": cpu, "exhaustiveness": exhaustiveness,
                      "num_modes": num_modes, "seed": seed,
-                     "autobox_add": autobox_padding, "gpu": False},
+                     "autobox_add": autobox_padding, "gpu": use_gpu},
     }
 
 
@@ -155,12 +190,13 @@ def symmetry_corrected_rmsd(reference_sdf: Path, pose) -> float | None:
         return None
 
 
-def validate(args, docker_info: dict) -> dict:
+def validate(args, runtime: dict) -> dict:
     out_dir = (REPO / args.output_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     out_sdf = out_dir / "redock_KEV_poses.sdf"
 
     run = run_gnina(RECEPTOR, REDOCK_INPUT, CRYSTAL_LIGAND, out_sdf,
+                    runtime=runtime,
                     cpu=args.cpu, exhaustiveness=args.exhaustiveness,
                     num_modes=args.num_modes, seed=args.seed,
                     autobox_padding=args.autobox_add,
@@ -198,7 +234,7 @@ def validate(args, docker_info: dict) -> dict:
     }
 
 
-def dock_candidates(args, docker_info: dict) -> dict:
+def dock_candidates(args, runtime: dict) -> dict:
     ligands = Path(args.ligands)
     ligand_rel = ligands.as_posix()
     out_dir = (REPO / args.output_dir).resolve()
@@ -207,6 +243,7 @@ def dock_candidates(args, docker_info: dict) -> dict:
     out_sdf = out_dir / f"{stem}_poses.sdf"
 
     run = run_gnina(RECEPTOR, ligand_rel, CRYSTAL_LIGAND, out_sdf,
+                    runtime=runtime,
                     cpu=args.cpu, exhaustiveness=args.exhaustiveness,
                     num_modes=args.num_modes, seed=args.seed,
                     autobox_padding=args.autobox_add,
@@ -262,13 +299,19 @@ def main() -> None:
     parser.add_argument("--num-modes", type=int, default=9)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--autobox-add", type=float, default=4.0)
+    parser.add_argument("--gnina-binary", default=None,
+                        help="path to a GNINA release build; without it the "
+                             "container image is used")
+    parser.add_argument("--gpu", action="store_true",
+                        help="let GNINA use the GPU (binary mode only); CNN "
+                             "rescoring is what makes this worth having")
     parser.add_argument("--rmsd-threshold", type=float, default=2.0)
     args = parser.parse_args()
 
-    docker_info = require_docker()
-    result = validate(args, docker_info) if args.validate else dock_candidates(args, docker_info)
+    runtime = require_runtime(args.gnina_binary, args.gpu)
+    result = validate(args, runtime) if args.validate else dock_candidates(args, runtime)
     result["docked_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    result["environment"] = docker_info
+    result["environment"] = runtime
 
     out_dir = (REPO / args.output_dir).resolve()
     name = "redock_KEV_result.json" if args.validate else \
