@@ -637,6 +637,197 @@ def figure_domain() -> Path:
     return save(fig, "applicability_domain")
 
 
+# --------------------------------------------------------------------------
+# Figure: does the docking score tell the controls apart?
+# --------------------------------------------------------------------------
+
+def figure_docking_roles() -> Path:
+    """Docking scores by the role each molecule was put in the set to play.
+
+    The screening ranked compounds on predicted activity; docking is the only
+    step that looks at the pocket, so the question it has to answer first is
+    whether it can tell apart molecules whose answer is already known. The
+    thirty implausible structures are there to fail. If they score like the
+    approved inhibitors, the docking column means nothing and the candidates
+    below it cannot be read either.
+
+    Role is on the x axis, so colour is not carrying identity alone and the
+    two positive groups can share a hue: they are both positives, and the
+    axis labels keep them apart.
+    """
+    import numpy as np
+    import pandas as pd
+
+    frame = pd.read_csv(REPO / "experiment/docking/docking_scores_partial.csv")
+    score = "CNNaffinity"
+
+    roles = [
+        ("positive_approved", "승인된\nJAK 억제제", BLUE),
+        ("positive_known", "실측 활성\n확인된 화합물", BLUE),
+        ("negative_implausible", "이상한 구조\n(음성 대조군)", ORANGE),
+        ("candidate", "신규 후보", AQUA),
+    ]
+    present = [(key, label, colour) for key, label, colour in roles
+               if (frame["role"] == key).any()]
+    if not present:
+        raise SystemExit("도킹 점수에 역할이 하나도 없습니다.")
+
+    fig, ax = plt.subplots(figsize=(8.4, 4.8))
+    generator = np.random.default_rng(0)
+    medians = {}
+
+    for position, (key, label, colour) in enumerate(present):
+        values = frame.loc[frame["role"] == key, score].dropna().to_numpy()
+        if len(values) == 0:
+            continue
+        # A fixed seed keeps the jitter the same between runs, so the figure
+        # does not change shape when only the caption is edited.
+        spread = 0.17 if len(values) > 12 else 0.10
+        jitter = generator.normal(0, spread, len(values))
+        ax.scatter(position + jitter, values, s=26, color=colour,
+                   linewidths=0.8, edgecolors=SURFACE, alpha=0.85, zorder=3)
+        median = float(np.median(values))
+        medians[key] = median
+        ax.plot([position - 0.33, position + 0.33], [median, median],
+                color=INK, linewidth=2.0, solid_capstyle="round", zorder=5)
+        ax.annotate(f"{median:.2f}", xy=(position + 0.33, median),
+                    xytext=(6, 0), textcoords="offset points",
+                    ha="left", va="center", fontsize=9, color=INK)
+        # 축 아래쪽에 한 줄로 맞춥니다. y 를 데이터 좌표로 두면 점이 더해질
+        # 때마다 축 범위가 바뀌어, 묶음마다 다른 높이에 떠 버립니다.
+        ax.annotate(f"n={len(values)}", xy=(position, 0.02),
+                    xycoords=ax.get_xaxis_transform(),
+                    ha="center", va="bottom", fontsize=8.5, color=INK_SOFT)
+
+    ax.set_xticks(range(len(present)))
+    ax.set_xticklabels([label for _, label, _ in present], fontsize=9.5)
+    ax.set_xlim(-0.6, len(present) - 0.4)
+    ax.set_ylabel(f"GNINA {score} (높을수록 결합 예측이 강함)")
+
+    gap = None
+    if "positive_known" in medians and "negative_implausible" in medians:
+        gap = medians["positive_known"] - medians["negative_implausible"]
+    if gap is None and "positive_approved" in medians \
+            and "negative_implausible" in medians:
+        gap = medians["positive_approved"] - medians["negative_implausible"]
+
+    if gap is not None:
+        verdict = (f"양성 대조군이 음성 대조군보다 중앙값 {gap:+.2f} 높다"
+                   if gap > 0 else
+                   f"양성 대조군이 음성 대조군보다 중앙값 {gap:+.2f} — 구분하지 못했다")
+    else:
+        verdict = "대조군이 아직 다 끝나지 않았다"
+    ax.set_title(f"역할별 도킹 점수 — {verdict}", pad=12)
+    recede(ax)
+    return save(fig, "docking_roles")
+
+
+# --------------------------------------------------------------------------
+# Figure: what the candidates actually look like
+# --------------------------------------------------------------------------
+
+def figure_top_candidates() -> Path:
+    """The leading candidate from each of eight distinct Murcko scaffolds.
+
+    Ranking alone cannot show whether a screen explored chemical space or
+    walked down one series: the top eight rows of a sorted table are usually
+    eight analogues of the same molecule. Taking the best compound per
+    scaffold instead answers the question the ranking cannot, and the
+    scaffolds that do appear are the honest record of what the search covered.
+
+    Docking is shown when the molecule has been docked and left out when it
+    has not, rather than holding the figure back until all 267 have finished.
+    """
+    import io
+
+    import pandas as pd
+    from PIL import Image
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem.Draw import rdMolDraw2D
+    from rdkit.Chem.Scaffolds import MurckoScaffold
+
+    RDLogger.DisableLog("rdApp.*")
+
+    frame = pd.read_csv(REPO / "experiment/screening_full/final_candidates.csv")
+
+    docked_path = REPO / "experiment/docking/docking_scores_partial.csv"
+    docked = {}
+    if docked_path.exists():
+        scores = pd.read_csv(docked_path)
+        if "CNNaffinity" in scores.columns:
+            docked = dict(zip(scores["chembl_id"], scores["CNNaffinity"]))
+
+    # 골격이 겹치지 않게 위에서부터 하나씩. 정렬된 표의 윗줄 여덟 개는
+    # 대개 한 계열의 유사체라, 그대로 그리면 다양성을 보여주지 못합니다.
+    #
+    # Murcko 골격만으로는 부족합니다. 치환기 하나가 다른 거대고리 셋이
+    # 서로 다른 골격으로 잡혀, 눈으로는 같은 그림이 세 칸을 차지했습니다.
+    # 원자 종류와 결합 차수를 지운 generic framework 로 비교하면 고리
+    # 뼈대가 같은 것들이 하나로 묶입니다.
+    def framework(smiles: str) -> str | None:
+        scaffold = Chem.MolFromSmiles(smiles)
+        if scaffold is None:
+            return None
+        try:
+            generic = MurckoScaffold.MakeScaffoldGeneric(scaffold)
+        except Exception:
+            return smiles
+        return Chem.MolToSmiles(generic)
+
+    chosen, seen = [], set()
+    for _, row in frame.sort_values("final_rank").iterrows():
+        scaffold = row.get("murcko_scaffold")
+        if not isinstance(scaffold, str) or not scaffold:
+            continue
+        key = framework(scaffold) or scaffold
+        if key in seen:
+            continue
+        molecule = Chem.MolFromSmiles(row["canonical_smiles"])
+        if molecule is None:
+            continue
+        seen.add(key)
+        chosen.append((row, molecule))
+        if len(chosen) == 8:
+            break
+
+    if not chosen:
+        raise SystemExit("그릴 수 있는 후보 구조가 없습니다.")
+
+    columns = 4
+    rows_count = (len(chosen) + columns - 1) // columns
+    fig, axes = plt.subplots(rows_count, columns,
+                             figsize=(10.4, 2.7 * rows_count))
+    axes = axes.ravel() if hasattr(axes, "ravel") else [axes]
+
+    for axis, (row, molecule) in zip(axes, chosen):
+        Chem.rdDepictor.Compute2DCoords(molecule)
+        drawer = rdMolDraw2D.MolDraw2DCairo(460, 300)
+        options = drawer.drawOptions()
+        options.clearBackground = False
+        options.bondLineWidth = 1
+        rdMolDraw2D.PrepareAndDrawMolecule(drawer, molecule)
+        drawer.FinishDrawing()
+        axis.imshow(Image.open(io.BytesIO(drawer.GetDrawingText())))
+        axis.axis("off")
+
+        caption = (f"{row['chembl_id']}  (순위 {int(row['final_rank'])})\n"
+                   f"예측 pJAK1 {row['pred_JAK1']:.2f} · "
+                   f"선택성 {row['selectivity']:+.2f}")
+        score = docked.get(row["chembl_id"])
+        if score is not None and pd.notna(score):
+            caption += f" · 도킹 {score:.2f}"
+        axis.set_title(caption, fontsize=8.5, color=INK, pad=4, linespacing=1.45)
+
+    for axis in axes[len(chosen):]:
+        axis.axis("off")
+
+    fig.suptitle(f"최종 후보 — 고리 뼈대가 서로 다른 {len(chosen)}개의 대표 화합물",
+                 fontsize=12, color=INK)
+    fig.tight_layout()
+    fig.subplots_adjust(top=0.90, hspace=0.05)
+    return save(fig, "top_candidates")
+
+
 FIGURES = {
     "activity_parity": figure_activity_parity,
     "model_cost": figure_model_cost,
@@ -646,6 +837,8 @@ FIGURES = {
     "selectivity_distribution": figure_selectivity,
     "admet_flags": figure_admet,
     "applicability_domain": figure_domain,
+    "docking_roles": figure_docking_roles,
+    "top_candidates": figure_top_candidates,
 }
 
 
