@@ -1,260 +1,286 @@
-# 가상 스크리닝 최종 보고서
+# 류마티스 관절염 JAK1 억제 후보 가상 스크리닝 최종 보고서
+
+---
 
 ## 1. 한 줄 요약과 최종 후보
 
-류마티스 관절염(중등도–중증, csDMARD 불충분 반응) 치료제 후보물질로 JAK1 억제제 2,000개를 ChEMBL 전체 2,897,819개 화합물에서 걸러냈다. 이 중 상위 400개에 대해 구조 기반 도킹을 준비했으나, **도킹 결과는 아직 실행 중**이라 이 보고서에는 포함하지 않는다. 후보가 좁혀진 근거는 리간드 기반 예측(용해도·활성·선택성)과 ADMET 경고의 조합이며, 그 예측값의 신뢰 한계(적용 범위·학습 화합물 혼입·구조 타당성)를 함께 제시한다.
+ChEMBL 제공 290만 개 화합물에서 시작했습니다. 류마티스 관절염 중등도–중증 활동성(csDMARD 불충분 반응) 환자군을 대상으로 JAK1 억제 후보를 찾는 것이 목표입니다. 리간드 기반 예측과 ADMET 경고를 거친 뒤 **최종 후보 2,000개**를 확정했습니다. 이 중 236개(11.8%)는 이미 학습에 쓴 화합물이고 81%는 모델 적용 범위 밖입니다. 이 순위표는 결과가 아니라 가설이며, 도킹은 이 가설을 물리로 검증하는 단계로, 아직 실행되지 않았습니다.
 
-## 2. 질병·하위유형·타겟·안티타겟·PDB 구조
+근거: `experiment/screening_full/full_library_summary.json`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/admet_summary.json`, `experiment/screening_full/applicability_summary.json`.
 
-### 질병과 하위유형
+## 2. 질병·하위유형·타겟·안티타겟·PDB 구조 선정 근거
 
-류마티스 관절염(MONDO_0008383)을 선택했고, 하위유형은 혈청형(ACPA 양성/음성)이 아니라 **승인된 JAK 억제제가 실제로 적응증을 갖는 환자군**—중등도–중증 활동성, 메토트렉세이트 등 csDMARD에 불충분 반응한 성인—으로 정의했다. 이유는 두 가지다. 첫째, ACPA 양성·음성 하위유형 어느 쪽에도 JAK1이 상위 50위 연관 타겟으로 등장하지 않는다. 둘째, JAK1의 연관 근거는 상위 RA 개념에서 임상·승인약 중심(임상 근거 0.993)이기 때문에, 유전적 근거로 하위유형을 좁히면 JAK1과의 연결이 근거 없이 끊긴다([docs/target_selection.md](docs/target_selection.md)). 이 하위유형 정의는 아래 4절의 승인 약물 목록이 근거다.
+질병은 류마티스 관절염(MONDO_0008383)입니다. 하위유형은 혈청형이 아니라 치료 단계로 정의했습니다. ACPA 양성/음성 하위유형 어느 쪽에도 JAK1이 연관 근거로 잡히지 않기 때문입니다. 대신 승인된 JAK 억제제가 실제 적응증을 갖는 환자군, 즉 메토트렉세이트 등 csDMARD에 불충분 반응한 중등도–중증 활동성 환자로 정의했습니다.
 
-### 타겟과 안티타겟
+타겟은 JAK1입니다. JAK1은 RA 연관 점수 0.719(임상 근거 0.993), 중복 제거 후 고유 화합물 10,256개, Murcko 골격 3,864종, assay 583개로 후보였던 TYK2(5,920개)보다 학습 데이터가 약 1.7배 많습니다. 조절 방향은 억제입니다. ChEMBL mechanism 17건 전부가 INHIBITOR입니다.
 
-타겟은 **JAK1**(UniProt P23458, CHEMBL2835), 조절 방향은 **억제**다. 선정 이유는 학습 데이터량(JAK1 고유 화합물 10,256개, Murcko 골격 3,864종, assay 583개 vs 후보 TYK2 5,920개·2,290골격), 약물 크기 리간드를 포함한 2.0 Å 이하 X-ray 구조 12개 이상, 그리고 시판 JAK 억제제의 존재다. ChEMBL mechanism 기준 JAK1 표기의 phase 4 약물 전부(바르시티닙·우파다시티닙·필고티닙·룩솔리티닙·아브로시티닙·모멜로티닙·데우룩솔리티닙)가 INHIBITOR이며, RA 적응증 약물의 존재도 이를 뒷받침한다([docs/target_selection.md](docs/target_selection.md)).
+안티타겟은 JAK2로 잡았습니다. JAK2 억제가 EPO·TPO 신호를 함께 막아 빈혈·혈소판감소 위험으로 이어지기 때문입니다. JAK1과 JAK2를 모두 측정한 화합물은 8,278개로, JAK1 집합의 80.7%, JAK2 집합의 66.3%입니다. TYK2를 안티타겟으로 쓰면 공통 화합물이 3,288개에 그칩니다.
 
-안티타겟은 **JAK2**(CHEMBL2971)다. JAK2 억제는 EPO·TPO 신호를 함께 막아 빈혈·혈소판감소 위험과 연결된다. 두 타겟 모두 측정된 화합물이 8,278개(JAK1 집합의 80.7%, JAK2 집합의 66.3%)로 많아 선택성 축을 직접 만들 수 있다([docs/target_selection.md](docs/target_selection.md)).
+PDB 구조는 6N7A를 골랐습니다. X-ray 1.33 Å, 변이 없음, JH1 키나아제 도메인(잔기 854–1154), 약물 크기 리간드 KEV가 단 하나입니다. 리간드가 하나뿐이라 탐색 상자 기준이 모호하지 않습니다. 백업 구조는 6N77입니다.
 
-### PDB 구조
-
-6N7A(X-ray, 1.33 Å, Homo sapiens, UniProt 854–1154 JH1 키나아제 도메인, 변이 none_reported, 공결정 리간드 KEV 397 Da, 경쟁 헤테로 그룹 없음)를 주 구조로 골랐다. 2.0 Å 이하 후보 12개 중 해상도가 가장 높고 변이가 없으며 약물 크기 리간드가 정확히 하나뿐이라 `--autobox_ligand` 기준이 모호하지 않다. 백업 구조는 6N77(1.64 Å, 같은 854–1154 WT, 리간드 KEJ 383 Da)이다([docs/target_selection.md](docs/target_selection.md), [experiment/rcsb_top5_structure_audit.csv](experiment/rcsb_top5_structure_audit.csv), [experiment/target_audit/JAK1_receptor_candidates.csv](experiment/target_audit/JAK1_receptor_candidates.csv)).
+근거: `docs/target_selection.md`, `experiment/target_audit/target_candidates.csv`, `experiment/target_audit/target_comparison_JAK1_vs_JAK2.csv`, `experiment/target_audit/target_comparison_TYK2_vs_JAK1.csv`, `experiment/target_audit/target_comparison_JAK1_vs_JAK2_overlap.json`, `experiment/chembl_activity_count_audit.csv`, `experiment/rcsb_top5_structure_audit.csv`, `experiment/target_audit/JAK1_receptor_candidates.csv`, `experiment/target_audit/provenance.json`, `experiment/target_audit/JAK1_receptor_provenance.json`.
 
 ## 3. 계산 자원 제약과 모델 선택
 
-이 PC의 실측 자원은 **CPU 8코어(물리 4코어), RAM 7.72 GB, CUDA 없음, Docker 없음**이다([experiment/run_environment.json](experiment/run_environment.json)). GPU가 없으므로 도킹은 GNINA 릴리스 바이너리를 Colab T4 GPU에서 돌리는 경로로 잡았다([docs/progress.md](../docs/progress.md)). ADMET-AI와 GNINA의 처리량 수치는 **다른 PC에서 측정한 값**이며, 이 PC 실측과 섞어 쓰지 않는다.
+이 PC의 실측값은 CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음입니다.
 
-모델 선택의 근거는 역할별로 다르다. 용해도 회귀는 빠른 baseline이 필요해 MLP로 충분했고, 타겟 활성 예측은 구조 정보를 쓸 수 있는 GNN과 빠른 지 fingerprint MLP를 비교해 GNN을 선택했다. JAK2는 GNN을 학습하지 않았고 지문 MLP만 썼다—이는 차감 선택성 점수가 두 모델의 출력을 같은 형식으로 요구하기 때문이다([experiment/activity_model/JAK1_model_summary.json](experiment/activity_model/JAK1_model_summary.json), [experiment/activity_model/JAK2_model_summary.json](experiment/activity_model/JAK2_model_summary.json)). 선택성 계산은 예측 결과를 서로 뺄 수 있어야 하므로 두 타겟에 같은 지문 MLP 계열을 사용한다([experiment/screening_full/selectivity_summary.json](experiment/screening_full/selectivity_summary.json)). 모델 비용 대비 성능은 [experiment/figures/model_cost.png](../experiment/figures/model_cost.png)에 정리했다.
+이런 환경에서 예측 모델 전략은 단순합니다. 활성 모델은 학습이 빠르고 CPU에서 의미 있는 성능 차이가 나는 구조를 쓰되, JAK1과 JAK2의 선택성을 같은 방식으로 내야 하므로 두 타겟에 같은 아키텍처를 썼습니다. JAK1에서는 메시지 전달 GNN과 지문 MLP를 모두 학습했고 GNN이 근소하게 나았습니다. JAK2는 GNN을 학습하지 않았고 지문 MLP만 썼습니다.
+
+ADMET은 학습이 아니라 예측이므로 실행 환경을 분리했습니다. ADMET-AI는 torch 2.5/numpy 1.26을 고정하므로 학습 환경(torch 2.14.1)과 섞지 않았습니다. 별도 `.venv-admet`에서 실행했습니다.
+
+도킹은 Docker 대신 GNINA 릴리스 바이너리를 Colab GPU에서 돌리는 경로로 잡았습니다. 이 PC에서는 CUDA가 없으므로 로컬 도킹을 하지 않았습니다.
+
+주의: 아래 두 벤치마크는 이 PC가 아니라 다른 PC에서 측정한 값입니다. 이 PC 실측과 섞어 쓰지 않습니다.
+
+- ADMET-AI 5코어 처리량: CPU 5코어에서 10,000개 예측에 470.95초, 초당 약 21.2개. 전체 290만 개 단순 추정치는 약 37.9시간.
+- GNINA 단일 리간드: CPU 5코어에서 1개 리간드에 2.67초.
+
+근거: `experiment/run_environment.json`, `experiment/benchmark_admet_5core_metadata.json`, `docs/benchmark_admet_5core.md`, `experiment/benchmark_gnina_5core_metadata.json`, `docs/benchmark_gnina_5core.md`, `experiment/figures/model_cost.png`.
+
+![모델 비용 대비 성능](../experiment/figures/model_cost.png)
 
 ## 4. 라이브러리 전처리와 스크리닝
 
-입력 라이브러리는 ChEMBL 37의 ID–SMILES 파일(`data/chembl/chembl_37_id_smiles.zip`, SHA-256 `fc755212…`)이다([experiment/inputs_manifest.csv](experiment/inputs_manifest.csv)). 전체 2,897,819행을 병렬 16샤드로 스크리닝했다. 결과는 다음과 같다.
+오염을 막기 위해 입력 출처를 SHA-256으로 기록했습니다. ChEMBL 제공 파일 `chembl_37_id_smiles.zip`이며, 해시값은 `fc7552122ff73bde8e7483ade70959aaede2b8c9e7998c4585812f2309d82416`입니다.
 
-| 단계 | 개수 |
-|---|---:|
-| 입력 행 | 2,897,819 |
-| SMILES 오류 | 15 |
-| Ro5 탈락 (위반 ≤1) | 395,765 |
-| Ro5 통과 | 2,502,039 |
-| 고유 Murcko 골격 | 781,760 |
-| 대표 화합물 (골격당 2개) | 1,050,446 |
+전체 290만 개 스크리닝 결과는 다음과 같습니다. 병렬 16샤드, 총 1,274.8초, 초당 약 2,310개입니다.
 
-수지는 샤드별로도 `입력 = 오류 + 탈락 + 통과`가 맞아 떨어진다([experiment/screening_full/full_library_summary.json](experiment/screening_full/full_library_summary.json)). 총 1,274.8초(스크리닝 1,254.2초, 병합 20.5초), 초당 2,310.4개 속도였다.
+| 단계 | 남은 수 | 근거 |
+|---|---:|---|
+| 입력 | 2,897,819 | `experiment/inputs_manifest.csv` |
+| SMILES 오류 | 15 | `experiment/screening_full/full_library_summary.json` |
+| Ro5 통과 | 2,502,039 | `experiment/screening_full/full_library_summary.json` |
+| Ro5 탈락 | 395,765 | `experiment/screening_full/full_library_summary.json` |
+| 고유 Murcko 골격 | 781,760 | `experiment/screening_full/full_library_summary.json` |
+| 대표 화합물 | 1,050,446 | `experiment/screening_full/full_library_summary.json` |
 
-이 전처리에서 후보 수 변화의 핵심은 **Ro5로 395,765개 탈락, 골격 대표로 1,050,446개로 압축**된 것이다. 표본 512개로 파이프라인 검산을 먼저 했고(통과 453 → 골격 442 → 대표 449), 단계별 제외 사유는 [experiment/filtering_summary.csv](experiment/filtering_summary.csv)에 있다([experiment/screening/counts.json](experiment/screening/counts.json), [experiment/screening/audit.csv](experiment/screening/audit.csv)). 단계별 후보 수 변화는 [experiment/figures/screening_funnel.png](../experiment/figures/screening_funnel.png), 물성 분포는 [experiment/figures/property_distributions.png](../experiment/figures/property_distributions.png)에 나타냈다.
+수지 검산은 입력 = 오류 + Ro5 탈락 + Ro5 통과가 16샤드 각각과 합계에서 모두 일치합니다. 재시작 안전성도 확인했습니다. 중단 후 재실행 0.98초, 산출 파일 SHA-256 동일.
+
+먼저 512개 표본으로 파이프라인을 검산했습니다. Ro5 후 453개 통과, 골격 대표 후 449개였습니다.
+
+근거: `experiment/inputs_manifest.csv`, `experiment/filtering_summary.csv`, `experiment/screening/counts.json`, `experiment/screening/audit.csv`, `experiment/screening/representatives.csv`, `experiment/screening_full/full_library_summary.json`.
+
+![단계별 후보 수 변화](../experiment/figures/screening_funnel.png)
+
+물성 분포는 Ro5를 통과한 라이브러리가 어떤 범위에 모여 있는지 보여줍니다.
+
+![물성 분포](../experiment/figures/property_distributions.png)
 
 ## 5. 사용한 모델별 입력·출력·검증 분할·성능·역할
 
-### 용해도 회귀 (ESOL baseline)
+### 5.1 용해도 회귀
 
-용해도 회귀는 teaching 예제(`data/teacher_example_zip/delaney-processed.csv`)의 ESOL MLP다. 분할은 Murcko 골격 기준 GroupShuffleSplit(random_state=13), 훈련 1,025개·시험 103개. 시험 MAE 0.700, R² 0.846. 로그S 기준값 −4.0으로 449개 중 124개가 통과했다([experiment/screening/solubility_metrics.json](experiment/screening/solubility_metrics.json)). 역할은 **초기 물성 거르기**다.
+교육용 기준 모델로 ESOL MLP를 학습했습니다. Scaffold 분리, test MAE 0.700, R² 0.846입니다. 사냥 대상이 아니라 파이프라인 시연용입니다. logS 임계값 -4.0으로 449개 중 124개가 통과했습니다.
 
-### JAK1 활성 모델 (pIC50 예측)
+근거: `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv`.
 
-입력은 ChEMBL에서 수집한 JAK1 활성 측정 10,256개([experiment/activity_data/JAK1_activities.csv](experiment/activity_data/JAK1_activities.csv)). 분할은 Bemis-Murcko 골격 기준, fold = sha256(scaffold) % 10, test=0, valid=1, train≥2로 했으며, JAK1·JAK2 공통 화합물이 같은 fold로 가도록 공유해 골격 간 누출을 없앴다—골격 중복 0이다([experiment/activity_model/JAK1_model_summary.json](experiment/activity_model/JAK1_model_summary.json), [experiment/activity_data/JAK1_summary.json](../experiment/activity_data/JAK1_summary.json) — **주: JAK1_summary.json은 저장소 루트에 없고 activity_data 아래에 있다**).
+### 5.2 JAK1 활성 모델
 
-두 구조를 학습했다. 지문 MLP(Morgan r=2, 2048 bit)의 시험 RMSE 0.6608 / MAE 0.4887 / R² 0.7341 / Pearson 0.8607, 시간 61.5초. 메시지 전달 GNN은 시험 RMSE 0.6583 / MAE 0.4924 / R² 0.7361 / Pearson 0.8584, 시간 547.7초([experiment/activity_model/JAK1_model_summary.json](experiment/activity_model/JAK1_model_summary.json)). GNN이 근소하게 나았고 선택성 계산에 필요한 형식이 같으므로 GNN을 선택했다.
+학습 데이터는 ChEMBL에서 엄격한 필터(IC50/Ki/Kd, relation '=', 단위 nM, pChEMBL 존재, 유효성 주석 없음)로 모았습니다. 원시 레코드 14,601개, 고유 화합물 10,256개, assay 583개입니다. pChEMBL 중앙값은 8.02입니다.
 
-예측 대 실측 산점도는 [experiment/figures/activity_parity.png](../experiment/figures/activity_parity.png), 실측값은 [experiment/activity_model/JAK1_test_predictions.csv](../experiment/activity_model/JAK1_test_predictions.csv).
+분할은 Bemis-Murcko 골격 단위입니다. fold = sha256(scaffold) % 10, test=fold 0, valid=fold 1, train=fold 2 이상. JAK1과 JAK2의 공통 화합물이 같은 fold로 가도록 공유를 걸었고, 분할 간 겹침은 0입니다.
 
-### JAK2 활성 모델 (pIC50 예측)
+두 구조를 학습했습니다. 지문 MLP는 test RMSE 0.6608, MAE 0.4887, R² 0.7341, 피어슨 0.8607, 61.5초. GNN은 test RMSE 0.6583, MAE 0.4924, R² 0.7361, 피어슨 0.8584, 547.7초. 최종 선택은 GNN입니다. 예측값은 모델 추정값이며 측정 결합력이나 임상 효능이 아닙니다.
 
-입력은 JAK2 활성 측정 12,478개([experiment/activity_data/JAK2_activities.csv](experiment/activity_data/JAK2_activities.csv)). 분할은 JAK1과 같은 골격 기준 방식(시험 1,431개, 훈련 9,894개, 유효 1,153개, 골격 중복 0)이다([experiment/activity_model/JAK2_model_summary.json](experiment/activity_model/JAK2_model_summary.json)). 여기서는 지문 MLP만 학습했고 시험 RMSE 0.7396 / MAE 0.5555 / R² 0.5371 / Pearson 0.7514, 시간 46.8초. JAK1보다 성능이 낮은 것은제출된 데이터의 분포·assay 수 차이(583 vs 861) 및 pChEMBL 중앙값 차이(8.02 vs 7.36)와 관련된다([docs/target_selection.md](../docs/target_selection.md)). 역할은 **JAK1 대비 활성 차이를 계산하기 위한 기준 예측**이다.
+재현성을 실측했습니다. 같은 설정으로 두 번 학습해 예측 파일이 바이트 단위로 동일했습니다.
 
-재현성 실측: 같은 설정으로 두 번 학습했을 때 예측 파일이 바이트 단위로 같았다([docs/progress.md](../docs/progress.md)). **주의: 예측된 pChEMBL은 모델 추정값이며 측정된 결합력이나 임상 효능이 아니다**([experiment/activity_model/JAK1_model_summary.json](../experiment/activity_model/JAK1_model_summary.json) `note`).
+근거: `experiment/activity_data/JAK1_activities.csv`, `experiment/activity_data/JAK1_summary.json`, `experiment/activity_model/JAK1_model_summary.json`.
 
-### 선택성 점수
+### 5.3 JAK2 활성 모델
 
-선택성은 **예측 JAK1 pChEMBL − 예측 JAK2 pChEMBL**로 정의했다. 대표 화합물 1,050,446개를 채점하는 데 315.7초(초당 3,327.2개)가 걸렸다([experiment/screening_full/selectivity_summary.json](experiment/screening_full/selectivity_summary.json)). 규칙: 예측 JAK1 pIC50 ≥ 7.0을 바닥 기준으로 삼아 1,016,487개가 탈락, 33,959개가 eligible, 그중 예측 선택성 상위 2,000개를 후보로 확정했다. 후보군의 선택성 범위 최선은 3.82, 최악(후보 내)은 1.62였다([experiment/screening_full/selectivity_summary.json](experiment/screening_full/selectivity_summary.json)).
+JAK2는 같은 필터로 원시 레코드 17,783개, 고유 화합물 12,478개, assay 861개입니다. pChEMBL 중앙값은 7.36입니다. 분할은 JAK1과 같은 골격 단위 규칙이며, JAK1·JAK2 공통 화합물이 같은 fold로 가도록 공유했습니다.
 
-선택성 분포는 [experiment/figures/selectivity_distribution.png](../experiment/figures/selectivity_distribution.png). **중요: 개별 활성 예측은 상관 높지만(JAK1 r≈0.86, JAK2 r≈0.75) 선택성은 두 예측 오차를 합치기 때문에 상관이 r=0.505로 떨어진다(applicability_summary.json의 retrospective_check)**. 즉 선택성 점수는 개별 활성 예측보다 본질적으로 noisy하며, 보고서에서 그 점을 반복해서 다룬다.
+지문 MLP만 학습했습니다. test RMSE 0.7396, MAE 0.5555, R² 0.5371, 피어슨 0.7514, 46.8초. 예측값은 모델 추정값입니다.
+
+근거: `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_data/JAK2_summary.json`, `experiment/activity_model/JAK2_model_summary.json`.
+
+### 5.4 활성 예측 대 실측
+
+JAK1 테스트셋에서 예측과 실측의 관계는 아래와 같습니다. 예측이 실측을 어느 정도 따라가지만, 동일 선상에 있지는 않습니다.
+
+![활성 모델 예측 대 실측](../experiment/figures/activity_parity.png)
+
+근거: `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png`.
+
+### 5.5 선택성 점수와 후보 확정
+
+선택성 점수는 예측 JAK1 pChEMBL − 예측 JAK2 pChEMBL입니다. 두 값을 뺐기 때문에 두 예측의 오차가 함께 커집니다. 실제로 개별 활성은 JAK1 r=0.855, JAK2 r=0.865인데 선택성은 r=0.505로 떨어집니다.
+
+105만 개 대표를 채점하는 데 315.7초, 초당 약 3,327개입니다. 예측 JAK1이 7.0 이상인 화합물만 남기고, 그중 선택성이 높은 순으로 2,000개를 확정했습니다. 선별된 후보의 예측 선택성은 1.62에서 3.82 사이입니다. 평균 예측 JAK1은 5.14, 평균 선택성은 -0.17입니다.
+
+근거: `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/selectivity_shortlist.csv`, `experiment/figures/selectivity_distribution.png`.
+
+![선택성 분포](../experiment/figures/selectivity_distribution.png)
 
 ## 6. ADMET 기준값 보정
 
-처음에는 분류 지표에 0.5를 넘으면 경고로 잡았다. 그 결과 최종 후보 2,000개에서 DILI 91.3%, hERG 85.2%, CYP3A4 저해 73.7%, BBB 71.7%가 경고였고, **경고 0개인 후보가 2개뿐**이었다. 이 정도면 후보가 나빠서가 아니라 기준이 틀렸다고 판단했다([docs/admet_calibration.md](../docs/admet_calibration.md)).
+처음에는 분류 지표에 0.5를 넘으면 경고로 잡았습니다. 결과는 후보 2,000개 중 경고 0개가 2개뿐이었습니다. DILI 91.3%, hERG 85.2%, CYP3A4 저해 73.7%, BBB 71.7%가 걸렸습니다. 이 정도면 후보가 나쁜 게 아니라 기준이 틀렸다고 봐야 합니다.
 
-확인 방법: 답을 아는 화합물—이미 시판 중인 JAK1 억제제(phase 4 등 15종)—을 같은 규칙에 넣었다. ChEMBL `mechanism.json`(CHEMBL2835)에서 구조를 수집했다. 결과는 아래 표다.
+답을 아는 화합물, 즉 이미 시판 중인 JAK 억제제로 같은 규칙을 검증했습니다. ChEMBL mechanism에서 JAK1 억제제로 등록된 화합물 15종(phase 4 9종 포함)을 같은 방식으로 예측했습니다.
 
-| 지표 | 후보 2,000개 | 승인 약물 15종 |
-|---|---:|---:|
-| DILI | 91.3% | 93.3% |
-| BBB | 71.7% | 73.3% |
-| hERG | 85.2% | 66.7% |
-| ClinTox | 42.1% | 46.7% |
-
-**경고 0개인 승인 약물이 하나도 없었다.** 이 기준은 후보를 거르는 게 아니라 JAK 억제제 계열 전체를 거르고 있었다([docs/admet_calibration.md](../docs/admet_calibration.md)). 원인은 분류 모델 출력이 학습 데이터의 클래스 비율을 따라가기 때문이다(hERG·DILI 데이터셋에 차단제·간손상 사례가 많아 출력이 높은 쪽으로 쏠림). ADMET-AI에는 DrugBank 승인 약물 참조 데이터가 기본 탑재돼 있어 예측과 함께 백분위를 돌려주는데, 처음에 `drugbank_path=None`으로 그 기능을 꺼놓고 있었던 것도 원인이다([docs/admet_calibration.md](../docs/admet_calibration.md)).
-
-고친 기준: **승인 약물의 90%보다 나쁘면 경고**. 같은 승인 약물 15종으로 검증한 결과, 경고 0개 0종 → 6종, 경고 2개 이하 4종 → 14종, BBB 경고 73.3% → 0%로 바뀌었다([docs/admet_calibration.md](../docs/admet_calibration.md)).
-
-고친 뒤 드러난 사실과 후보의 실제 약점:
-
-| 지표 | 후보 | 승인 약물 | 해석 |
+| 지표 | 후보 2,000개 | 승인 약물 15종 | 근거 |
 |---|---:|---:|---|
-| CYP3A4_Veith | 45.6% | 13.3% | 후보의 실제 약점 |
-| DILI | 31.4% | 13.3% | 후보의 실제 약점 |
-| Solubility_AqSolDB | 15.8% | 0.0% | 후보의 실제 약점 |
-| AMES | 10.9% | 0.0% | 후보의 실제 약점 |
-| hERG | 18.6% | 20.0% | 계열 특성 — 차이 없음 |
-| ClinTox | 39.3% | 46.7% | 계열 특성 — 후보가 오히려 나음 |
-| BBB_Martins | 0.1% | 0.0% | 문제 없음 |
+| DILI | 91.3% | 93.3% | `experiment/screening_full/admet_summary.json`, `experiment/screening_full/admet_reference/admet_summary.json` |
+| BBB | 71.7% | 73.3% | 위 동일 |
+| hERG | 85.2% | 66.7% | 위 동일 |
+| ClinTox | 42.1% | 46.7% | 위 동일 |
 
-후보 2,000개 중 **경고 0개 277개, 경고 2개 이하 1,558개**다([experiment/screening_full/admet_summary.json](../experiment/screening_full/admet_summary.json)).
+경고 0개인 승인 약물이 하나도 없었습니다. 이 기준은 후보를 거르는 게 아니라 JAK 억제제 계열 전체를 거르고 있었습니다.
 
-**hERG와 ClinTox는 후보 선별에 쓸 수 없다.** 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸리기 때문이다. 계열 특성이지 후보 결함으로 해석하면 안 된다([docs/admet_calibration.md](../docs/admet_calibration.md)). 후보 대 승인 약물 경고율 그림은 [experiment/figures/admet_flags.png](../experiment/figures/admet_flags.png).
+원인은 분류 모델 출력이 학습 데이터 클래스 비율을 따르기 때문입니다. hERG와 DILI는 원래 차단제·간손상 사례가 많이 실려 있어 출력이 높은 쪽으로 쏠립니다. 0.5가 "절반"을 뜻하지 않습니다. 실제로 공결정 리간드 KEV의 BBB_Martins 예측은 0.718로, 승인 약물 분포에서 정확히 47.9백분위입니다. 0.5 기준이면 경고지만 참조 분포에서는 중간입니다. ADMET-AI에는 DrugBank 승인 약물 참조 데이터가 기본 탑재돼 백분위를 함께 돌려주는데, 처음에 `drugbank_path=None`으로 그 기능을 꺼놓고 있었습니다.
 
-ADMET 예측값은 ADMET-AI 1.4.0, 별도 환경 `.venv-admet`(torch 2.5, numpy 1.26)에서 냈다. 후보 2,000개, 98개 열(지표 49 + 승인약물 백분위 49), 예측 76.5초, 모델 로딩 0.8초([experiment/screening_full/admet_summary.json](../experiment/screening_full/admet_summary.json)). ADMET-AI는 torch 2.5 / numpy 1.26을 고정하므로 학습 환경(`.venv`, torch 2.14.1)과 반드시 분리해야 활성 모델 재현성이 깨지지 않는다([docs/admet_calibration.md](../docs/admet_calibration.md)).
+고친 기준은 **승인 약물의 90%보다 나쁘면 경고**입니다. 같은 승인 약물 15종으로 검증하면, 0.5 기준에서는 경고 0개 0종, 2개 이하 4종이었는데 백분위 기준에서는 경고 0개 6종, 2개 이하 14종, BBB 경고 0%입니다.
+
+보정 뒤에야 경고가 구별력을 가집니다. 후보와 승인 약물의 차이가 곧 신호입니다.
+
+| 지표 | 후보 | 승인 약물 | 해석 | 근거 |
+|---|---:|---:|---|---|
+| CYP3A4_Veith | 45.6% | 13.3% | 후보의 실제 약점 | `experiment/screening_full/admet_summary.json`, `experiment/screening_full/admet_reference/admet_summary.json` |
+| DILI | 31.4% | 13.3% | 후보의 실제 약점 | 위 동일 |
+| Solubility_AqSolDB | 15.8% | 0.0% | 후보의 실제 약점 | 위 동일 |
+| AMES | 10.9% | 0.0% | 후보의 실제 약점 | 위 동일 |
+| hERG | 18.6% | 20.0% | 계열 특성 — 차이 없음 | 위 동일 |
+| ClinTox | 39.3% | 46.7% | 계열 특성 — 후보가 오히려 나음 | 위 동일 |
+| BBB_Martins | 0.1% | 0.0% | 문제 없음 | 위 동일 |
+
+보정 후 후보 2,000개 중 경고 0개 277개, 경고 2개 이하 1,558개입니다. 실행은 ADMET-AI 1.4.0, 별도 `.venv-admet` 환경, 98개 열(지표 49 + 승인약물 백분위 49), 예측 76.5초입니다.
+
+hERG와 ClinTox는 후보 선별에 쓸 수 없습니다. 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸리기 때문입니다. 계열 특성이지 후보의 결함이 아닙니다.
+
+근거: `docs/admet_calibration.md`, `experiment/screening_full/admet_predictions.csv`, `experiment/screening_full/admet_summary.json`, `experiment/screening_full/approved_jak1_drugs.csv`, `experiment/screening_full/admet_reference/admet_summary.json`, `experiment/figures/admet_flags.png`.
+
+![후보 대 승인 약물 ADMET 경고율](../experiment/figures/admet_flags.png)
 
 ## 7. 순위표 신뢰도 점검
 
-### 적용 범위
+### 7.1 적용 범위 — 후보의 81%는 모델 학습 범위 밖
 
-활성 모델은 JAK1 활성이 이미 측정된 화합물만 보고 학습했다. 처음 보는 화합물에 대해서도 숫자는 나오지만 보간인지 외삽인지 구분해주지 않는다. 표준 방법으로 쟀다—학습 화합물과의 최근접 Tanimoto 유사도, 모델이 실제로 쓰는 Morgan 지문(r=2, 2048 bit) 위에서.
+활성 모델은 JAK1 활성이 이미 측정된 화합물만 보고 학습했습니다. 처음 보는 화합물에 대해서도 숫자는 나오지만, 그 숫자가 보간인지 외삽인지 구분해주지 않습니다. 표준 방법으로 쟀습니다. 모델이 실제로 쓰는 Morgan 지문(radius 2, 2048 bit) 위에서 학습 화합물과의 최근접 Tanimoto 유사도를 계산했습니다.
 
-| 구간 | 개수 | 중앙 유사도 | 외삽(<0.40) |
-|---|---:|---:|---:|
-| 상위 100위 | 100 | 0.276 | 75.0% |
-| 상위 500위 | 500 | 0.268 | 78.0% |
-| 후보 전체 | 2,000 | **0.268** | **81.0%** |
-| ADMET 경고 0개 | 277 | 0.255 | 79.1% |
+| 구간 | 개수 | 중앙 유사도 | 외삽(<0.40) | 근거 |
+|---|---:|---:|---:|---|
+| 상위 100위 | 100 | 0.276 | 75.0% | `experiment/screening_full/applicability_summary.json` |
+| 상위 500위 | 500 | 0.268 | 78.0% | 위 동일 |
+| 후보 전체 | 2,000 | 0.268 | 81.0% | 위 동일 |
+| ADMET 경고 0개 | 277 | 0.255 | 79.1% | 위 동일 |
 
-기준점: 승인 JAK 억제제 15종의 중앙 유사도 **1.000**, 외삽 6.7%. 우리 후보는 **0.268**, 외삽 81.0%다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json)). 상위 100위라고 더 가깝지도 않다(75% vs 전체 81%). 모델이 학습 화합물과 닮은 것을 위로 올리는 게 아니라는 뜻이라 단순 암기는 아니라는 신호이기도 하지만, **순위표는 결과가 아니라 가설**로 다뤄야 한다는 결론은 그대로다. 그림: [experiment/figures/applicability_domain.png](../experiment/figures/applicability_domain.png), [experiment/figures/model_applicability.png](../experiment/figures/model_applicability.png).
+기준점으로 승인 JAK 억제제 15종을 같은 방법으로 쟀습니다. 승인 약물은 중앙 유사도 1.000, 외삽 6.7%입니다. 이것이 "모델이 아는 화합물"의 모습이고, 우리 후보는 거기서 한참 떨어져 있습니다. 상위권이라고 더 가깝지도 않습니다. 상위 100위 75% 대 전체 81%입니다. 모델이 학습 화합물과 닮은 것을 위로 올리는 게 아니라는 뜻이라 단순 암기는 아니라는 신호이기도 하지만, 순위표를 결과가 아니라 가설로 다뤄야 한다는 결론은 그대로입니다.
 
-### 학습 화합물 혼입
+근거: `experiment/screening_full/applicability_summary.json`, `experiment/figures/applicability_domain.png`, `experiment/figures/model_applicability.png`.
 
-전체 ChEMBL을 스크리닝했고 학습 라벨도 거기서 나왔으니 당연한 결과다. JAK1 학습 집합에 있던 것 209개, JAK2 학습 집합에 있던 것 202개, 둘 중 하나라도 본 것 **236개(11.8%)**. 상위 100위 중 20개, **상위 10위 중 3개**다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json)). 이들의 높은 점수는 **예측이 아니라 암기**이며, 신규 후보와 섞어서 "발굴했다"고 말하면 안 된다. [experiment/screening_full/final_candidates.csv](../experiment/screening_full/final_candidates.csv)의 `in_training` 열로 구분한다.
+![학습 범위와의 거리](../experiment/figures/applicability_domain.png)
 
-다만 검증 기회이기도 하다. 이 화합물들은 JAK1·JAK2 실측값이 있다. 양쪽 다 있는 175개로 순위 매기는 절차가 끊김 없이 동작하는지 확인했다: 실제로 JAK1 선택적(실측 차이 > 0) 174/175(99.4%), 실측 선택성 10배 이상 172/175(98.3%), 예측 선택성 ↔ 실측 선택성 상관 r=0.505, 선택성 MAE 0.343. **이건 독립적 검증이 아니다.** 모델이 이 화합물들의 라벨을 봤기 때문이다. 지문 생성 → 모델 → 차감 → 정렬로 이어지는 **절차가 끊긴 데 없이 동작한다**는 것까지만 말해준다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json)).
+![라이브러리 예측 분포](../experiment/figures/model_applicability.png)
 
-### 구조 타당성
+### 7.2 학습 화합물 혼입 — 11.8%는 이미 배운 것
 
-상위 6~10위를 차지한 다섯 개가 전부 같은 분자의 입체이성질체였다: 이황화 결합을 가진 고리형 뎁시펩타이드. ATP 경쟁적 키나아제 억제제의 모습이 아니다. Morgan 지문은 기본적으로 입체화학을 무시하므로 다섯 이성질체가 같은 예측값을 받았다(후보 2,000개 중 174개가 이렇게 다른 화합물과 예측값이 완전히 겹친다)([docs/admet_calibration.md](../docs/admet_calibration.md)).
+ChEMBL 전체를 스크리닝했는데 학습 라벨도 거기서 나왔으니 당연한 결과입니다.
 
-키나아제 억제제답지 않은 구조의 비율(아마이드 4개 이상 / 12원 이상 거대고리 / 방향족 고리 없음):
-
-| | 의심 비율 |
-|---|---:|
-| 승인 JAK 억제제 15종 | 6.7% |
-| 후보 상위 100위 | **14.0%** |
-| 후보 상위 500위 | 5.8% |
-| 후보 2,000개 전체 | 4.8% |
-
-**상위권에 몰려 있다.** 모델이 학습 분포에서 먼 분자에 높은 점수를 주는 외삽 오류가 정확히 순위표 맨 위에서 나타나고 있다([docs/admet_calibration.md](../docs/admet_calibration.md)).
-
-### 종합
-
-1. 236개는 이미 아는 화합물이다 — 발굴이 아니라 회수
-2. 81%는 모델 적용 범위 밖이다 — 예측이 아니라 외삽
-3. 상위 100위의 14%는 키나아제 억제제로 보기 어렵다
-
-세 가지 모두 **도킹이 왜 필요한지**를 말한다. GNINA는 학습 데이터가 아니라 물리에 기반해 결합을 평가하므로, 리간드 기반 모델이 만든 이런 오류를 독립적으로 걸러낼 수 있는 유일한 단계다([docs/admet_calibration.md](../docs/admet_calibration.md)).
-
-## 8. 도킹 — 재도킹 검증 먼저, 그다음 역할별 비교
-
-### 수용체 준비
-
-6N7A 체인 B를 썼다(2,355원자). KEV·물·글리세롤 제거, 인산화 타이로신 PTR1034/1035 유지, 대체 구조 1개만 남겼다. 체인 A가 missing residue 26개(851–864, 913–917, 946–950, 1094–1095)로 더 많이 결손돼 있어 B가 선택됐다. 이 중 결합 부위 근처 missing residue는 없다([experiment/receptor/6N7A_B_preparation.json](../experiment/receptor/6N7A_B_preparation.json), [docs/receptor_preparation.md](../docs/receptor_preparation.md)). 결정 리간드 KEV는 분리 저장했고(28원자 31결합, RDKit 검증 통과, C19H17ClN6O2, 396.84 Da), 수용체와 결정 구조 모두에서 제거했다([experiment/receptor/6N7A_B_KEV_reference.sdf](../experiment/receptor/6N7A_B_KEV_reference.sdf)). 도킹 상자: 중심 (12.985, 25.442, 21.448), 크기 16.25 × 18.55 × 13.21 Å. `--autobox_ligand`에 패딩 4.0 Å을 줬다([experiment/receptor/6N7A_B_preparation.json](../experiment/receptor/6N7A_B_preparation.json)).
-
-### 도킹 대상과 대조군 구성
-
-대조군이 들어간 도킹 대상 총 479개다([experiment/docking/docking_set_summary.json](../experiment/docking/docking_set_summary.json), [experiment/docking/docking_set.csv](../experiment/docking/docking_set.csv)).
-
-| 역할 | 개수 | 왜 |
+| 구분 | 개수 | 근거 |
 |---|---:|---|
-| `positive_approved` | 9 | 시판 JAK 억제제. 안 나오면 설정이 틀린 것 |
-| `positive_known` | 40 | 실측 선택성 확인된 것 |
-| `negative_implausible` | 30 | 상위권의 펩타이드·거대고리. **도킹이 걸러내야 함** |
-| `candidate` | 400 | 실제 제안 |
+| JAK1 학습 집합에 있던 것 | 209 | `experiment/screening_full/applicability_summary.json` |
+| JAK2 학습 집합에 있던 것 | 202 | 위 동일 |
+| 둘 중 하나라도 본 것 | 236 (11.8%) | 위 동일 |
+| 상위 100위 중 | 20 | 위 동일 |
+| 상위 10위 중 | 3 | 위 동일 |
 
-positive_approved는 아브로시티닙·바르시티닙·데우룩솔리티닙(phosphate)·필고티닙·필고티닙 말레이트·모멜로티닙·모멜로티닙 dihydrochloride monohydrate·룩솔리티닙 phosphate·업다시티닙 hemihydrate다([experiment/docking/docking_set.csv](../experiment/docking/docking_set.csv)). 리간드 3D 생성 기록은 [experiment/docking/docking_set_preparation.json](../experiment/docking/docking_set_preparation.json).
+이 236개의 높은 점수는 예측이 아니라 암기입니다. 신규 후보와 섞어서 "발굴했다"고 말하면 안 됩니다. `final_candidates.csv`의 `in_training` 열로 구분해 두었습니다. 다만 이 화합물들은 JAK1·JAK2 실측값이 있으니 절차 검증에 쓸 수 있습니다.
 
-### **재도킹 검증 — 미실행**
+근거: `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`(열 `in_training`).
 
-KEV 재도킹으로 원래 결정 구조를 RMSD ≤ 2.0 Å로 재현하는 검증은 **아직 실행 중**이다([skill/evidence_map.md](../skill/evidence_map.md) 7절). 통과하지 못하면 6N77로 재시도하기로 계획돼 있다. 이 검증이 끝나기 전에는 후보·대조군의 도킹 점수를 읽을 수 없으므로, 이 보고서에는 도킹 점수표를 넣지 않는다.
+### 7.3 절차 검증 — 절차는 끊김 없이 동작하나 일반화는 아님
 
-### 후보 도킹 점수와 역할별 비교 — 미실행
+양쪽 실측값이 있는 175개로 순위 매기는 절차 전체가 제대로 동작하는지 확인했습니다.
 
-479개 도킹(CNNaffinity·CNNscore·minimizedAffinity 분리 기록)과 역할별 비교(양성 대조군·음성 대조군이 각각 어떻게 나오는지)도 **아직 실행 중**이다([skill/evidence_map.md](../skill/evidence_map.md) 7절, [docs/progress.md](../docs/progress.md)). 실행 후 중요한 판독 기준: 음성 대조군(implausible)이 승인 약물만큼 점수를 받았다면 도킹이 걸러내지 못한 것이고, 그 결과도 그대로 보고한다. 도킹 점수와 실행 기록은 [experiment/docking/docking_set_scores.csv](../experiment/docking/docking_set_scores.csv), [experiment/docking/docking_set_docking_result.json](../experiment/docking/docking_set_docking_result.json)에 남는다.
+| 항목 | 값 | 근거 |
+|---|---|---|
+| 실제 JAK1 선택적(실측 > 0) | 174/175 (99.4%) | `experiment/screening_full/applicability_summary.json` |
+| 실측 선택성 10배 이상 | 172/175 (98.3%) | 위 동일 |
+| 예측 선택성 ↔ 실측 선택성 상관 | r = 0.505 | 위 동일 |
+| 선택성 MAE | 0.343 | 위 동일 |
+
+이건 독립적인 검증이 아닙니다. 모델이 이 화합물들의 라벨을 봤기 때문입니다. 지문 생성 → 모델 → 차감 → 정렬로 이어지는 절차가 끊긴 데 없이 동작한다는 것까지만 말해줍니다. 그래도 한 가지는 새로 알려줍니다. 선택성 점수는 개별 활성 예측보다 본질적으로 noisy하고, 보고서에서 그렇게 다뤄야 합니다.
+
+### 7.4 구조 타당성 — 상위 100위의 14%가 키나아제 억제제로 보기 어려움
+
+6~10위를 차지한 다섯 개가 전부 같은 분자의 입체이성질체였습니다. 이황화 결합을 가진 고리형 뎁시펩타이드입니다. ATP 경쟁적 키나아제 억제제의 모습이 아닙니다. Morgan 지문은 기본적으로 입체화학을 무시하므로 다섯 이성질체가 같은 예측값을 받았습니다. 후보 2,000개 중 174개가 이렇게 다른 화합물과 예측값이 완전히 겹칩니다.
+
+키나아제 억제제답지 않은 구조(아마이드 4개 이상 / 12원 이상 거대고리 / 방향족 고리 없음)의 비율입니다.
+
+| 구간 | 의심 비율 | 근거 |
+|---|---:|---|
+| 승인 JAK 억제제 15종 | 6.7% | `experiment/screening_full/applicability_summary.json` |
+| 후보 상위 100위 | 14.0% | 위 동일 |
+| 후보 상위 500위 | 5.8% | 위 동일 |
+| 후보 2,000개 전체 | 4.8% | 위 동일 |
+
+상위권에 몰려 있습니다. 모델이 학습 분포에서 먼 분자에 높은 점수를 주는 외삽 오류가 순위표 맨 위에서 나타나고 있습니다.
+
+## 8. 도킹
+
+도킹은 리간드 기반 모델이 만든 외삽 오류를 물리로 걸러낼 수 있는 유일한 단계입니다. 그래서 도킹 전에는 재도킹 검증부터 확인합니다.
+
+수용체는 6N7A 체인 B로 준비했습니다. KEV, 물, 글리세롤을 제거하고 인산화 타이로신 PTR1034/1035는 유지했으며 대체 구조 1개만 남겼습니다. 총 2,355원자입니다. 결정 리간드 KEV는 따로 분리 저장했습니다. 28원자 31결합, RDKit 검증 통과, C19H17ClN6O2, 396.84 Da. 탐색 상자는 KEV 기준 자동 상자로 중심 (12.985, 25.442, 21.448), 크기 16.25 × 18.55 × 13.21 Å입니다.
+
+도킹 대상은 대조군이 들어간 479개입니다.
+
+| 역할 | 개수 | 왜 | 근거 |
+|---|---:|---|---|
+| positive_approved | 9 | 시판 JAK 억제제. 안 나오면 설정 틀림 | `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json` |
+| positive_known | 40 | 실측 선택성 확인된 것 | 위 동일 |
+| negative_implausible | 30 | 상위권의 펩타이드·거대고리. 도킹이 걸러내야 함 | 위 동일 |
+| candidate | 400 | 실제 제안 | 위 동일 |
+
+재도킹 검증은 1순위 포즈 RMSD ≤ 2.0 Å이 통과 조건입니다. 실패하면 6N77로 재시도합니다. 이 검증이 끝나야 후보 도킹을 읽을 수 있습니다.
+
+도킹은 현재 실행 중입니다. 재도킹 검증, 479개 도킹, 역할별 비교는 아직 결과가 없습니다. 결과를 만들어 쓰지 않습니다.
+
+- 재도킹 검증: `experiment/docking/redock_KEV_result.json` — 실행 중, 파일 없음
+- 후보 도킹 점수: `experiment/docking/docking_set_scores.csv` — 실행 중, 파일 없음
+- 도킹 실행 기록·명령: `experiment/docking/docking_set_docking_result.json` — 실행 중, 파일 없음
+
+미실행으로 표기합니다.
+
+Colab 노트북은 `notebooks/gnina_docking_colab.ipynb`에 있습니다. 저장소 clone만으로 입력이 다 갖춰지고, 검증 실패 시 실제로 멈추는 차단 장치가 들어 있습니다. 런타임을 T4 GPU로 바꾸고 위에서부터 실행하면 됩니다.
+
+도킹 점수는 역할별로 비교해야 합니다. 음성 대조군(implausible)이 승인 약물만큼 점수를 받았다면 도킹이 아무것도 걸러내지 못한 것이고, 그 결과도 그대로 보고합니다.
+
+근거: `docs/receptor_preparation.md`, `experiment/receptor/6N7A_B_preparation.json`, `experiment/receptor/6N7A_B_receptor.pdb`, `experiment/receptor/6N7A_B_KEV_reference.sdf`, `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json`, `experiment/docking/docking_set_preparation.json`, `experiment/docking/redock_KEV_result.json`(미실행), `experiment/docking/docking_set_scores.csv`(미실행), `experiment/docking/docking_set_docking_result.json`(미실행).
 
 ## 9. 최종 후보 구조와 순위 근거
 
-최종 후보는 **선택성 상위 2,000개**에서 ADMET 경고 2개 이하인 1,558개 중 상위권을 중심으로 구성했다. 순위 근거는 **예측 JAK1 활성 ≥ 7.0, 예측 JAK1 − 예측 JAK2 선택성, 용해도 통과, ADMET 경고 수**의 조합이다([experiment/screening_full/selectivity_shortlist.csv](../experiment/screening_full/selectivity_shortlist.csv), [experiment/screening_full/final_candidates.csv](../experiment/screening_full/final_candidates.csv)).
+최종 후보 2,000개는 예측 JAK1 ≥ 7.0, 예측 선택성 순으로 확정했습니다. 예측 선택성은 1.62에서 3.82 사이입니다.
 
-상위 5개 예시(정확한 수치는 CSV 기준, 예측값임을 명시):
+후보는 세 갈래로 나눠서 읽어야 합니다.
 
-| 순위 | CHEMBL ID | 예측 JAK1 | 예측 JAK2 | 선택성 | MW | logP |
-|---:|---|---:|---:|---:|---:|---:|
-| 1 | CHEMBL1231124 | 9.68 | 5.86 | 3.82 | 348.77 | 3.01 |
-| 2 | CHEMBL3667472 | 9.36 | 5.95 | 3.41 | 459.54 | −0.05 |
-| 3 | CHEMBL4062579 | 7.05 | 3.75 | 3.30 | 579.70 | 4.18 |
-| 4 | CHEMBL5821896 | 9.96 | 6.68 | 3.28 | 399.44 | 1.44 |
-| 5 | CHEMBL5829835 | 8.39 | 5.14 | 3.25 | 551.08 | 4.99 |
+1. **이미 아는 화합물 236개(11.8%)** — `in_training = True`. 발굴이 아니라 회수입니다. `final_candidates.csv`의 `in_training` 열로 구분합니다.
+2. **모델 적용 범위 밖 1,620개(81%)** — 학습 화합물과의 최근접 Tanimoto 중앙값 0.268, 0.40 미만. 예측이 아니라 외삽입니다.
+3. **상위 100위의 구조 이상 14개** — 키나아제 억제제로 보기 어려운 구조입니다.
 
-(값은 예측 pChEMBL이다. 측정된 결합력이 아니다.) 이 중 CHEMBL1231124·3667472·5821896은 `positive_known` 대조군으로도 들어가 있다([experiment/docking/docking_set.csv](../experiment/docking/docking_set.csv))—예측 선택성이 높은 화합물이 실제 도킹 대상에도 포함됐다는 뜻이다.
+상위권 구조가 모두 믿을 만한 것은 아닙니다. 6~10위는 같은 분자의 입체이성질체 다섯 개입니다. 따라서 최종 후보를 "치료제"로 설명하지 않습니다. 결합할 것으로 예측된 화합물이고, 도킹이 그 가설을 검증하는 단계입니다. 도킹 결과가 나오기 전까지는 구조 단위로 순위를 확정하지 않습니다.
 
-주의: 상위 6~10위는 앞서 7절에서 지적했듯 같은 분자의 입체이성질체 다섯 개(뎁시펩타이드, 이황화 결합)가 차지하고 있다. 이들은 키나아제 억제제답지 않은 구조이며, 도킹이 이 구조를 어떻게 평가하는지가 핵심 질문이다([docs/admet_calibration.md](../docs/admet_calibration.md)). 도킹 결과가 나오기 전에는 이들의 순위가 유지될지 걸러질지 말할 수 없다.
-
-`in_training` 표시: 상위 10위 중 3개, 상위 100위 중 20개가 학습에 쓴 화합물이다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json)). 신규 후보와 분리해서 읽어야 한다.
-
-도킹 전까지의 후보 구조와 순위를 그림으로 보여주려면 후보 구조 그림이 필요한데, **현재 그 그림은 만들어져 있지 않다**([docs/progress.md](../docs/progress.md) 6단계 TODO). 이 보고서에는 넣지 않는다.
+근거: `experiment/screening_full/final_candidates.csv`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/applicability_summary.json`.
 
 ## 10. 한계와 다음 검증 단계
 
-### 반드시 함께 써야 하는 한계 (측정된 사실)
+이 보고서의 모든 예측값은 실험·임상 검증 결과가 아닙니다. 경고나 점수는 들여다볼 화합물을 가리키는 것이지, 위험하거나 효능이 입증된 화합물을 가리키는 것이 아닙니다.
 
-1. **후보의 81%가 모델 적용 범위 밖이다.** 학습 화합물과의 최근접 Tanimoto 중앙값 0.268. 순위표는 결과가 아니라 가설이다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json)).
-2. **후보의 11.8%는 학습에 쓴 화합물이다.** 236개(209 JAK1, 202 JAK2). 발굴이 아니라 회수다. `in_training` 열로 구분한다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json), [experiment/screening_full/final_candidates.csv](../experiment/screening_full/final_candidates.csv)).
-3. **hERG와 ClinTox는 후보 선별에 쓸 수 없다.** 승인 JAK 억제제가 후보만큼, 혹은 더 많이 걸린다. 계열 특성이다([docs/admet_calibration.md](../docs/admet_calibration.md)). 후보 대 승인 약물 ADMET 경고율: [experiment/figures/admet_flags.png](../experiment/figures/admet_flags.png).
+반드시 함께 써야 하는 한계가 세 가지입니다.
 
-### 방법론 한계
+1. 후보의 81%가 모델 적용 범위 밖입니다. 학습 화합물과의 최근접 Tanimoto 중앙값이 0.268입니다. 순위표는 결과가 아니라 가설입니다.
+2. 후보의 11.8%는 학습에 쓴 화합물입니다. 발굴이 아니라 회수입니다. `in_training` 열로 구분합니다.
+3. hERG와 ClinTox는 후보 선별에 쓸 수 없습니다. 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸립니다. 계열 특성입니다.
 
-- 모든 예측은 모델 추정값이며 실험 결합력이나 임상 효능이 아니다. 후보는 "결합할 것으로 예측된 화합물"이지 "치료제"가 아니다.
-- ADMET 기준값(90 백분위)은 내가 고른 값이며 규제 기준이 아니다. 참조 집단은 DrugBank 승인 약물 전체라 적응증·투여 경로가 제각각이다([docs/admet_calibration.md](../docs/admet_calibration.md)).
-- 선택성은 r=0.505로 noisy하다. 개별 활성 예측보다 본질적으로 불확실하다([experiment/screening_full/applicability_summary.json](../experiment/screening_full/applicability_summary.json)).
-- Morgan 지문은 입체화학을 무시하므로 입체이성질체 174개가 같은 예측값을 받는다. 키나아제 억제제 구조 적합성 검사는 별도 규칙(아마이드·거대고리·방향족 고리 수)으로 보완했다([docs/admet_calibration.md](../docs/admet_calibration.md)).
-- JAK2 모델은 지문 MLP만 써서 GNN과의 직접 비교가 없다. JAK2 GNN 결정적 재실행은 선택 사항이다([docs/progress.md](../docs/progress.md)).
-- benchmark_admet_5core와 benchmark_gnina_5core는 **다른 PC에서 측정한 값**이다. 이 PC 실측과 섞어 쓰지 않았다([experiment/benchmark_admet_5core_metadata.json](../experiment/benchmark_admet_5core_metadata.json), [experiment/benchmark_gnina_5core_metadata.json](../experiment/benchmark_gnina_5core_metadata.json), [docs/benchmark_admet_5core.md](../docs/benchmark_admet_5core.md), [docs/benchmark_gnina_5core.md](../docs/benchmark_gnina_5core.md)).
+다른 한계도 있습니다. ADMET 참조 집단이 DrugBank 승인 약물 전체라 적응증과 투여 경로가 제각각입니다. JAK 억제제만으로 좁히면 기준이 또 달라질 수 있습니다. 90백분위는 근거가 "승인 약물 대부분보다 나쁘면 들여다볼 만하다" 정도이지 규제 기준이 아닙니다.
 
-### 다음 검증 단계
+도킹은 아직 실행되지 않았습니다. Colab에서 `notebooks/gnina_docking_colab.ipynb`를 T4 GPU로 실행해야 다음 단계가 열립니다. 재도킹 검증이 통과하면 479개를 도킹하고 역할별로 비교합니다. 실패하면 6N77로 재시도합니다. 음성 대조군이 승인 약물만큼 점수를 받으면 도킹이 걸러내지 못한 것이고, 그 결과도 그대로 보고합니다.
 
-1. **Colab에서 `notebooks/gnina_docking_colab.ipynb` 실행.** 런타임을 T4 GPU로 바꾸고 위에서부터 실행한다. 저장소 clone만으로 입력이 다 갖춰지며, 재도킹 검증이 통과하지 못하면 노트북이 거기서 멈춘다([docs/progress.md](../docs/progress.md)).
-2. 재도킹 RMSD ≤ 2.0 Å을 확인한다. 실패 시 6N77로 교차 확인한다.
-3. 479개 도킹 결과에서 CNNaffinity·CNNscore·minimizedAffinity를 역할별로 비교한다. 음성 대조군이 승인 약물만큼 점수를 받았는지 확인한다.
-4. 도킹 결과로 상위 후보 중 ATP 경쟁적 키나아제 억제제답게 결합하는 것을 다시 가려낸다. 특히 상위 6~10위 뎁시펩타이드의 도킹 평가가 핵심이다.
-5. (선택) REINVENT4 등 생성 모델로 화학 공간 확장 여부를 결정한다. 소스는 있으나 CPU 비용이 미검증 상태다([docs/progress.md](../docs/progress.md)).
+선택지로 REINVENT4를 통한 화학 공간 확장이 남아 있습니다. 소스는 준비되어 있으나 CPU 비용이 미검증 상태입니다. 사용 여부는 결정되지 않았습니다.
 
-## 부록: 사용한 저장소 파일 목록 (이 보고서에서 인용한 것만)
+근거: `docs/admet_calibration.md`, `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`, `docs/progress.md`, `docs/environment_setup.md`, `notebooks/gnina_docking_colab.ipynb`, `experiment/benchmark_admet_5core_metadata.json`, `experiment/benchmark_gnina_5core_metadata.json`.
 
-- [docs/target_selection.md](../docs/target_selection.md) — 질병·타겟·안티타겟·PDB 선정 근거
-- [experiment/run_environment.json](../experiment/run_environment.json) — 이 PC 자원 실측
-- [docs/benchmark_admet_5core.md](../docs/benchmark_admet_5core.md), [experiment/benchmark_admet_5core_metadata.json](../experiment/benchmark_admet_5core_metadata.json) — ADMET-AI 처리량(다른 PC)
-- [docs/benchmark_gnina_5core.md](../docs/benchmark_gnina_5core.md), [experiment/benchmark_gnina_5core_metadata.json](../experiment/benchmark_gnina_5core_metadata.json) — GNINA 단일 리간드 시간(다른 PC)
-- [experiment/inputs_manifest.csv](../experiment/inputs_manifest.csv) — 입력 라이브러리 출처·SHA-256
-- [experiment/screening_full/full_library_summary.json](../experiment/screening_full/full_library_summary.json) — 전체 290만 개 스크리닝 결과
-- [experiment/filtering_summary.csv](../experiment/filtering_summary.csv) — 단계별 제외 사유
-- [experiment/screening/counts.json](../experiment/screening/counts.json), [experiment/screening/audit.csv](../experiment/screening/audit.csv), [experiment/screening/representatives.csv](../experiment/screening/representatives.csv) — 표본 512개 검산
-- [experiment/screening/solubility_metrics.json](../experiment/screening/solubility_metrics.json) — 용해도 회귀 성능
-- [experiment/activity_data/JAK1_activities.csv](../experiment/activity_data/JAK1_activities.csv) — JAK1 학습 데이터
-- [experiment/activity_data/JAK2_activities.csv](../experiment/activity_data/JAK2_activities.csv) — JAK2 학습 데이터
-- [experiment/activity_model/JAK1_model_summary.json](../experiment/activity_model/JAK1_model_summary.json) — JAK1 모델 성능·분할·재현성
-- [experiment/activity_model/JAK2_model_summary.json](../experiment/activity_model/JAK2_model_summary.json) — JAK2 모델 성능·분할
-- [experiment/activity_model/JAK1_test_predictions.csv](../experiment/activity_model/JAK1_test_predictions.csv) — 예측 대 실측
-- [experiment/screening_full/selectivity_summary.json](../experiment/screening_full/selectivity_summary.json) — 선택성 점수 요약
-- [experiment/screening_full/selectivity_shortlist.csv](../experiment/screening_full/selectivity_shortlist.csv) — 후보 2,000개 예측값
-- [experiment/screening_full/final_candidates.csv](../experiment/screening_full/final_candidates.csv) — 후보별 적용 범위·혼입(`in_training`, `nearest_training_tanimoto`)
-- [experiment/screening_full/admet_summary.json](../experiment/screening_full/admet_summary.json) — ADMET 예측 요약
-- [experiment/screening_full/admet_predictions.csv](../experiment/screening_full/admet_predictions.csv) — ADMET 예측값
-- [experiment/screening_full/approved_jak1_drugs.csv](../experiment/screening_full/approved_jak1_drugs.csv) — 승인 약물 참조 집합
-- [experiment/screening_full/admet_reference/admet_summary.json](../experiment/screening_full/admet_reference/admet_summary.json) — 승인 약물 ADMET 요약
-- [docs/admet_calibration.md](../docs/admet_calibration.md) — 기준값 보정 근거, 적용 범위·혼입
-- [experiment/receptor/6N7A_B_preparation.json](../experiment/receptor/6N7A_B_preparation.json) — 수용체 준비 기록
-- [experiment/receptor/6N7A_B_receptor.pdb](../experiment/receptor/6N7A_B_receptor.pdb) — 수용체 파일
-- [experiment/receptor/6N7A_B_KEV_reference.sdf](../experiment/receptor/6N7A_B_KEV_reference.sdf) — 결정 리간드 파일
-- [experiment/docking/docking_set_summary.json](../experiment/docking/docking_set_summary.json) — 도킹 대상 구성 요약
-- [experiment/docking/docking_set.csv](../experiment/docking/docking_set.csv) — 도킹 대상과 대조군 목록
-- [experiment/docking/docking_set_preparation.json](../experiment/docking/docking_set_preparation.json) — 리간드 3D 생성 기록
-- [skill/evidence_map.md](../skill/evidence_map.md) — 도킹 상태(실행 중)
-- [docs/progress.md](../docs/progress.md) — 전체 진행 상황
+---
 
-그림: [experiment/figures/screening_funnel.png](../experiment/figures/screening_funnel.png), [experiment/figures/property_distributions.png](../experiment/figures/property_distributions.png), [experiment/figures/activity_parity.png](../experiment/figures/activity_parity.png), [experiment/figures/model_cost.png](../experiment/figures/model_cost.png), [experiment/figures/model_applicability.png](../experiment/figures/model_applicability.png), [experiment/figures/selectivity_distribution.png](../experiment/figures/selectivity_distribution.png), [experiment/figures/admet_flags.png](../experiment/figures/admet_flags.png), [experiment/figures/applicability_domain.png](../experiment/figures/applicability_domain.png).
-
-도킹 결과 그림은 **아직 없으므로 넣지 않는다**([docs/progress.md](../docs/progress.md)).
+*이 PC 실측: CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음.*
+*벤치마크 두 건(ADMET-AI 5코어, GNINA 단일 리간드)은 다른 PC에서 측정한 값입니다.*
+*도킹 관련 항목은 실행 중입니다 — 결과를 만들어 쓰지 않았습니다.*

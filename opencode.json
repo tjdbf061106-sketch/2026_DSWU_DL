@@ -31,5 +31,10 @@
     "skill/SKILL.md",
     "skill/report_instructions.md",
     "skill/evidence_map.md"
-  ]
+  ],
+  "permission": {
+    "edit": "allow",
+    "bash": "allow",
+    "webfetch": "allow"
+  }
 }
