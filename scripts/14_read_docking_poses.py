@@ -1,0 +1,169 @@
+"""Read a docking pose file that may be incomplete, and compare the roles.
+
+GNINA writes poses as it goes, so a run cut short still leaves every ligand it
+finished on disk. The docking script only parses that file after the process
+exits, which means an interrupted run throws away work that was already done.
+This reads the file directly, stops cleanly at the last whole molecule, and
+reports how far the run got.
+
+It matters because of the order the ligands were docked in: the controls come
+first. The question this docking exists to answer -- whether a physics-based
+score separates the implausible compounds the ligand model liked from the
+drugs that are actually licensed -- is settled by the first 79 ligands. A run
+that reached only those is still worth reading.
+
+    python -I scripts/14_read_docking_poses.py
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+from rdkit import Chem, RDLogger
+
+RDLogger.DisableLog("rdApp.*")
+REPO = Path(__file__).resolve().parent.parent
+
+POSE_PROPERTIES = ("CNNscore", "CNNaffinity", "minimizedAffinity",
+                   "CNN_VS", "minimizedRMSD")
+
+ROLE_ORDER = ["positive_approved", "positive_known",
+              "negative_implausible", "candidate"]
+
+ROLE_LABEL = {
+    "positive_approved": "승인 JAK 억제제",
+    "positive_known": "실측 선택성 확인",
+    "negative_implausible": "이상한 구조 (음성 대조군)",
+    "candidate": "신규 후보",
+}
+
+
+def whole_molecules(path: Path) -> str:
+    """The file truncated to its last complete record.
+
+    A killed writer leaves a partial final molecule. RDKit would report that
+    as a parse failure and, depending on the reader, discard what came before
+    it, so the tail is cut here instead.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace")
+    end = text.rfind("$$$$")
+    return text[:end + 4] + "\n" if end != -1 else ""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--poses",
+                        default="experiment/docking/docking_set_poses.sdf")
+    parser.add_argument("--roles",
+                        default="experiment/docking/docking_set.csv")
+    parser.add_argument("--output-dir", type=Path,
+                        default=Path("experiment/docking"))
+    parser.add_argument("--score", default="CNNaffinity",
+                        help="higher is a stronger predicted bind")
+    args = parser.parse_args()
+
+    poses_path = REPO / args.poses
+    if not poses_path.exists():
+        raise SystemExit(f"포즈 파일이 없습니다: {args.poses}")
+
+    roles = pd.read_csv(REPO / args.roles)
+    expected = len(roles)
+
+    supplier = Chem.SDMolSupplier()
+    supplier.SetData(whole_molecules(poses_path), sanitize=False, removeHs=False)
+
+    best: dict[str, dict] = {}
+    poses_read = 0
+    for mol in supplier:
+        if mol is None:
+            continue
+        poses_read += 1
+        name = mol.GetProp("_Name") if mol.HasProp("_Name") else "unnamed"
+        row = {"chembl_id": name}
+        for prop in POSE_PROPERTIES:
+            if mol.HasProp(prop):
+                try:
+                    row[prop] = float(mol.GetProp(prop))
+                except ValueError:
+                    pass
+        key = row.get(args.score)
+        if key is None:
+            continue
+        current = best.get(name)
+        if current is None or key > current.get(args.score, float("-inf")):
+            best[name] = row
+
+    if not best:
+        raise SystemExit("읽을 수 있는 포즈가 없습니다. 아직 아무것도 "
+                         "기록되지 않았거나 파일이 손상됐습니다.")
+
+    scores = pd.DataFrame(best.values())
+    merged = scores.merge(roles, on="chembl_id", how="left")
+    merged = merged.sort_values(args.score, ascending=False)
+
+    out_dir = REPO / args.output_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+    merged.to_csv(out_dir / "docking_scores_partial.csv",
+                  index=False, encoding="utf-8")
+
+    done = len(best)
+    complete = done >= expected
+
+    by_role = {}
+    for role in ROLE_ORDER:
+        values = merged.loc[merged["role"] == role, args.score].dropna()
+        planned = int((roles["role"] == role).sum())
+        if len(values) == 0:
+            by_role[role] = {"docked": 0, "planned": planned}
+            continue
+        by_role[role] = {
+            "docked": int(len(values)), "planned": planned,
+            "median": round(float(values.median()), 3),
+            "p90": round(float(values.quantile(0.9)), 3),
+            "max": round(float(values.max()), 3),
+        }
+
+    summary = {
+        "read_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "poses_file": args.poses,
+        "complete": complete,
+        "ligands_docked": done,
+        "ligands_planned": expected,
+        "poses_read": poses_read,
+        "score": args.score,
+        "by_role": by_role,
+        "controls_complete": all(
+            by_role[r]["docked"] >= by_role[r]["planned"]
+            for r in ROLE_ORDER[:3]),
+        "note": ("Read the four roles against each other. If the implausible "
+                 "controls score like the approved drugs, docking did not "
+                 "filter and the shortlist rests on the ligand model alone."),
+    }
+    (out_dir / "docking_partial_summary.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+
+    state = "완료" if complete else "중간 결과"
+    print(f"{state}  —  {done:,} / {expected:,} 개 도킹됨  (포즈 {poses_read:,}개)")
+    print(f"대조군 79개 완료 여부: {'예' if summary['controls_complete'] else '아니오'}")
+    print()
+    print(f"{args.score} — 높을수록 강한 결합 예측")
+    print(f"  {'역할':28} {'도킹':>9} {'중앙':>8} {'상위10%':>8} {'최대':>8}")
+    for role in ROLE_ORDER:
+        info = by_role[role]
+        if not info["docked"]:
+            print(f"  {ROLE_LABEL[role]:28} {0:>4}/{info['planned']:<4} "
+                  f"{'아직':>8}")
+            continue
+        print(f"  {ROLE_LABEL[role]:28} {info['docked']:>4}/{info['planned']:<4} "
+              f"{info['median']:>8.2f} {info['p90']:>8.2f} {info['max']:>8.2f}")
+    print()
+    print(f"  저장  experiment/docking/docking_scores_partial.csv")
+
+
+if __name__ == "__main__":
+    main()
