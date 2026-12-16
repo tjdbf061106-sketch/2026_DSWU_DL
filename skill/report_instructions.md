@@ -26,14 +26,24 @@ python -I scripts/16_build_report.py
 
 ## 그림
 
-마크다운 이미지 문법으로 넣습니다. 경로는 `report/` 기준의 상대 경로입니다.
+**그림은 본문에 삽입합니다. 링크로 걸면 안 됩니다.** 둘은 느낌표 하나
+차이지만 결과가 다릅니다 — 링크는 `.docx` 에 파란 글씨만 남고 그림은 안
+들어갑니다. 채점 기준이 `matplotlib` 시각화를 30점 항목으로 못박고 있으므로,
+그림이 하나도 삽입되지 않으면 변환기가 거부합니다.
 
 ```
-![단계별 후보 수 변화](../experiment/figures/screening_funnel.png)
+아니오   [experiment/figures/model_cost.png](../experiment/figures/model_cost.png)
+예       ![모델 비용 대비 성능](../experiment/figures/model_cost.png)
 ```
 
-괄호 안의 설명이 그림 아래 캡션이 됩니다. `experiment/figures/`에 있는 것만
-씁니다. 현재 있는 것:
+경로는 `report/` 기준의 상대 경로이므로 `../experiment/figures/...` 입니다.
+괄호 안의 설명이 그림 아래 캡션이 되니, 파일 이름이 아니라 **그림이 무엇을
+보여주는지** 적습니다.
+
+그림은 그것을 설명하는 문단 **바로 아래**에 놓습니다. 부록에 몰아넣으면
+읽는 사람이 본문과 그림을 왔다 갔다 해야 합니다.
+
+`experiment/figures/`에 있는 것만 씁니다. 현재 있는 것:
 
 | 파일 | 보여주는 것 |
 |---|---|
@@ -55,3 +65,34 @@ python -I scripts/16_build_report.py
   `experiment/benchmark_gnina_5core_metadata.json` 두 건뿐이고,
   보고서에서 그 사실을 밝힙니다.
 - 예측값과 실측값을 같은 표에 넣을 때는 열 이름으로 구분합니다.
+
+## 문장을 줄이는 법
+
+채점 기준의 "불필요한 문장 최소화"는 분량이 아니라 **밀도** 이야기입니다.
+근거 파일 경로를 문장마다 괄호로 달면 읽는 흐름이 끊깁니다.
+
+- 한 문단은 **세 문장 이하**로 끊습니다.
+- 숫자가 셋 이상 나오면 문장 대신 **표**로 씁니다.
+- 근거 파일은 본문에 흩지 말고 **표의 마지막 열**이나 **부록**에 모읍니다.
+  본문에는 그 수치가 무엇을 뜻하는지만 씁니다.
+- 방법을 설명하기 전에 **결과부터** 씁니다. 읽는 사람이 알고 싶은 것은
+  후보가 몇 개로 줄었고 왜 줄었는지입니다.
+
+아래는 같은 내용을 두 가지로 쓴 것입니다.
+
+```
+아니오  전처리에서 후보 수 변화의 핵심은 Ro5로 395,765개가 탈락하고 골격
+        대표로 1,050,446개로 압축된 것이다([experiment/filtering_summary.csv]
+        (experiment/filtering_summary.csv), [experiment/screening/counts.json]
+        (experiment/screening/counts.json), [experiment/screening/audit.csv]
+        (experiment/screening/audit.csv)).
+
+예      290만 개가 105만 개로 줄었다. 둘로 나눠 보면 Ro5 위반이 39.6만 개,
+        골격 중복이 145만 개다.
+
+        | 단계 | 남은 수 | 근거 |
+        |---|---:|---|
+        | 입력 | 2,897,819 | `inputs_manifest.csv` |
+        | Ro5 통과 | 2,502,039 | `full_library_summary.json` |
+        | 골격 대표 | 1,050,446 | `filtering_summary.csv` |
+```

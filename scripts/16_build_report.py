@@ -116,6 +116,16 @@ def add_image(document, caption: str, source: Path) -> bool:
 
 
 IMAGE = re.compile(r"!\[(.*?)\]\((.+?)\)")
+LINKED_IMAGE = re.compile(r"(?<!!)\[[^\]]*\]\([^)]*\.(?:png|jpg|jpeg|svg)\)")
+
+
+def linked_images(path: Path) -> list[tuple[int, str]]:
+    """그림 파일을 이미지가 아니라 링크로 걸어둔 자리를 찾는다."""
+    found = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for hit in LINKED_IMAGE.finditer(line):
+            found.append((n, hit.group(0)))
+    return found
 
 
 def build(markdown_path: Path, out_path: Path) -> dict:
@@ -234,6 +244,29 @@ def main() -> int:
 
     counts = build(source, REPO / args.output)
     pages = estimate_pages(counts)
+
+    # 그림이 하나도 없으면 변환은 성공해도 보고서는 실패한 것입니다. 채점
+    # 기준이 matplotlib 시각화를 30점 항목으로 못박고 있고, 그림을 링크로만
+    # 걸어두면 .docx 에는 파란 글씨만 남습니다. 느낌표 하나 차이라 설명으로는
+    # 반복해서 틀리므로, 여기서 막습니다.
+    linked = linked_images(source)
+    if counts["image"] == 0:
+        print(f"{args.input}  →  변환 중단")
+        print()
+        print("  본문에 삽입된 그림이 없습니다.")
+        if linked:
+            print(f"  그림 파일을 링크로만 걸어둔 곳이 {len(linked)}군데 있습니다:")
+            for line_no, text in linked[:5]:
+                print(f"    {line_no}행  {text[:66]}")
+            print()
+            print("  링크가 아니라 이미지로 넣어야 .docx 에 그림이 들어갑니다.")
+            print("  앞에 느낌표를 붙이고, 괄호 안 설명은 캡션이 됩니다:")
+            print()
+            print("    아니오  [experiment/figures/model_cost.png](../experiment/figures/model_cost.png)")
+            print("    예      ![모델 비용 대비 성능](../experiment/figures/model_cost.png)")
+        else:
+            print("  skill/report_instructions.md 의 그림 목록에서 골라 넣으십시오.")
+        return 1
 
     print(f"{args.input}  →  {args.output}")
     print(f"  본문 {BODY_PT:g}pt, 한글 {HANGUL_FONT}")
