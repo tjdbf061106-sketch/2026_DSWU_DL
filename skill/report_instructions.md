@@ -92,7 +92,7 @@ python -I scripts/16_build_report.py
 
         | 단계 | 남은 수 | 근거 |
         |---|---:|---|
-        | 입력 | 2,897,819 | `inputs_manifest.csv` |
-        | Ro5 통과 | 2,502,039 | `full_library_summary.json` |
-        | 골격 대표 | 1,050,446 | `filtering_summary.csv` |
+        | 입력 | 2,897,819 | `experiment/inputs_manifest.csv` |
+        | Ro5 통과 | 2,502,039 | `experiment/screening_full/full_library_summary.json` |
+        | 골격 대표 | 1,050,446 | `experiment/filtering_summary.csv` |
 ```
