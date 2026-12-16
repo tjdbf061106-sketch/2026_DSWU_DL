@@ -224,10 +224,42 @@ def build(markdown_path: Path, out_path: Path) -> dict:
     return counts
 
 
-def estimate_pages(counts: dict) -> float:
-    """A4 11pt 한 쪽에 들어가는 양으로 어림한다. 그림은 쪽의 1/3로 본다."""
-    text_pages = counts["characters"] / 1800
-    return round(text_pages + counts["image"] / 3 + counts["table"] * 0.12, 1)
+PAGE_COUNT_PS = """
+$w = $null
+try {
+  $w = New-Object -ComObject Word.Application
+  $w.Visible = $false
+  $d = $w.Documents.Open('%s', $false, $true)
+  $d.ComputeStatistics(2)
+  $d.Close($false)
+} catch { 'ERR' } finally {
+  if ($w) { $w.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($w) }
+}
+"""
+
+
+def measure_pages(path: Path) -> int | None:
+    """Word 에게 쪽수를 묻는다. 세어보는 것과 어림잡는 것은 다르다.
+
+    문자 수로 어림한 값은 이 보고서에서 12.1 쪽이 나왔고 실제는 18 쪽이었다.
+    그림 하나가 차지하는 자리를 글자로 환산할 방법이 없어서, 상한이 20 쪽인
+    과제에서 6 쪽을 틀리는 추정은 쓸모가 없다. Word 가 있으면 Word 에게 묻고,
+    없으면 모른다고 답한다 -- 틀린 숫자보다 없는 숫자가 낫다.
+    """
+    if sys.platform != "win32":
+        return None
+    import subprocess
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+             PAGE_COUNT_PS % str(path).replace("'", "''")],
+            capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    for line in out.stdout.splitlines():
+        if line.strip().isdigit():
+            return int(line.strip())
+    return None
 
 
 def main() -> int:
@@ -243,7 +275,7 @@ def main() -> int:
         return 1
 
     counts = build(source, REPO / args.output)
-    pages = estimate_pages(counts)
+    pages = measure_pages(REPO / args.output)
 
     # 그림이 하나도 없으면 변환은 성공해도 보고서는 실패한 것입니다. 채점
     # 기준이 matplotlib 시각화를 30점 항목으로 못박고 있고, 그림을 링크로만
@@ -274,8 +306,22 @@ def main() -> int:
           f"그림 {counts['image']}개")
     if counts["missing_image"]:
         print(f"  경고: 없는 그림 {counts['missing_image']}개를 건너뛰었습니다")
-    print(f"  분량 추정 {pages}쪽", end="")
-    print("  — 20쪽 초과" if pages > 20 else "  (상한 20쪽)")
+    if pages is None:
+        print("  쪽수를 재지 못했습니다 (Word 없음). 제출 전에 직접 확인하십시오.")
+        return 0
+
+    print(f"  실제 {pages}쪽 / 상한 20쪽", end="")
+    if pages > 20:
+        print("  — 초과")
+        print()
+        print("  줄여야 합니다. skill/report_instructions.md 의 '문장을 줄이는 법'을")
+        print("  따라 본문을 덜어내고 다시 변환하십시오.")
+        return 1
+    if pages > 16:
+        print("  — 남은 여유가 적습니다")
+        print("  도킹 장이 아직 비어 있다면 채울 자리를 먼저 만들어 두십시오.")
+    else:
+        print()
     return 0
 
 
