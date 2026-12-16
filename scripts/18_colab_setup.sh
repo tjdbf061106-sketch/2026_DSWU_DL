@@ -55,61 +55,16 @@ if [ ! -x "$GNINA" ]; then
 fi
 ls -lh "$GNINA" | awk '{print "  " $5 "  " $9}'
 
-# 드라이버 라이브러리가 먼저입니다. 이것이 뒤에 있으면 GNINA 는 바이너리로는
-# 뜨지만 GPU 를 보지 못하고, CPU 로 열 배 느리게 돕니다.
-LIBS=$(python3 - <<'PYEOF'
-import glob, os
-patterns = ['/usr/lib64-nvidia', '/usr/local/nvidia/lib64',
-            '/usr/local/lib/python3*/dist-packages/nvidia/*/lib',
-            '/usr/lib/python3*/dist-packages/nvidia/*/lib',
-            '/usr/local/cuda*/lib64',
-            '/usr/local/cuda*/targets/x86_64-linux/lib']
-found = []
-for pattern in patterns:
-    for directory in sorted(glob.glob(pattern)):
-        if os.path.isdir(directory) and directory not in found:
-            found.append(directory)
-print(':'.join(found))
-PYEOF
-)
-export LD_LIBRARY_PATH="$LIBS:${LD_LIBRARY_PATH:-}"
-
-# GNINA 는 CUDA 빌드라, GPU 를 쓰지 않을 때도 CUDA 런타임이 있어야 뜹니다.
-# GPU 런타임에는 PyTorch 가 받아둔 것이 있지만 CPU 런타임에는 없을 수 있어,
-# 없으면 받아서 경로를 다시 잡습니다.
-if ! "$GNINA" --version > /dev/null 2>&1; then
-  echo "  CUDA 라이브러리가 없습니다. 받습니다."
-  pip install -q nvidia-cuda-runtime-cu12 nvidia-cublas-cu12 nvidia-cudnn-cu12                  nvidia-curand-cu12 nvidia-cusparse-cu12 nvidia-cusolver-cu12                  nvidia-cuda-nvrtc-cu12 || true
-  LIBS=$(python3 - <<'PYEOF2'
-import glob, os
-patterns = ['/usr/lib64-nvidia', '/usr/local/nvidia/lib64',
-            '/usr/local/lib/python3*/dist-packages/nvidia/*/lib',
-            '/usr/lib/python3*/dist-packages/nvidia/*/lib',
-            '/usr/local/cuda*/lib64',
-            '/usr/local/cuda*/targets/x86_64-linux/lib']
-found = []
-for pattern in patterns:
-    for directory in sorted(glob.glob(pattern)):
-        if os.path.isdir(directory) and directory not in found:
-            found.append(directory)
-print(':'.join(found))
-PYEOF2
-)
-  export LD_LIBRARY_PATH="$LIBS:${LD_LIBRARY_PATH:-}"
-fi
-
-if "$GNINA" --version > /dev/null 2>&1; then
-  "$GNINA" --version | head -1
-else
-  echo "  GNINA 를 실행할 수 없습니다. 없는 라이브러리:"
-  ldd "$GNINA" | grep -i 'not found' || true
-  echo "  LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
+# 없는 라이브러리를 읽어 필요한 꾸러미를 찾아 받고, 쓸 경로를 돌려줍니다.
+# 꾸러미 이름을 손으로 적어두면 빠진 것이 하나씩 드러납니다 -- 여기서는
+# cuFFT 가 그랬습니다. 짐작하지 않고 ldd 가 말하는 것만 받습니다.
+if ! LIBS=$(python3 -I scripts/19_resolve_cuda_libs.py "$GNINA"); then
+  echo "  GNINA 를 실행할 수 없습니다."
   exit 1
 fi
+export LD_LIBRARY_PATH="$LIBS:${LD_LIBRARY_PATH:-}"
+"$GNINA" --version | head -1
 
-# GNINA 는 잘못된 입력으로 0 이 아닌 코드로 끝납니다. pipefail 이 켜져 있으면
-# grep 이 찾았는지와 상관없이 파이프 전체가 실패로 읽혀, GPU 가 없는데
-# 있다고 판단하게 됩니다. 출력을 먼저 받아두고 따로 봅니다.
 PROBE=$("$GNINA" -r /dev/null -l /dev/null 2>&1 || true)
 if echo "$PROBE" | grep -q 'No GPU detected'; then
   GPU_FLAG=""
