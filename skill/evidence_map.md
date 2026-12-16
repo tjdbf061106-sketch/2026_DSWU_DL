@@ -50,6 +50,15 @@ python -I scripts/13_check_skill_references.py
 | 용해도 회귀 성능 | `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv` | 완료 |
 | 활성 학습 데이터 (JAK1·JAK2) | `experiment/activity_data/JAK1_activities.csv`, `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_data/JAK1_summary.json`, `experiment/activity_data/JAK2_summary.json` | 완료 |
 | 활성 모델 성능·분할·재현성 | `experiment/activity_model/JAK1_model_summary.json`, `experiment/activity_model/JAK2_model_summary.json` | 완료 |
+> **`selected_model` 을 "스크리닝이 쓴 모델"로 읽지 마십시오.**
+> `experiment/activity_model/JAK1_model_summary.json` 과
+> `experiment/activity_model/JAK2_model_summary.json` 의 `selected_model` 은
+> **검증 RMSE 기준으로 어느 쪽이 이겼는가**이고, 두 타겟 모두 GNN 입니다.
+> 스크리닝은 그와 무관하게 **두 타겟 모두 지문 MLP** 로 돌았습니다.
+> `scripts/09_score_selectivity.py` 가 `<타겟>_morgan_fp_mlp.pt` 를
+> 이름으로 지정해 읽습니다. 선택성이 두 예측의 차이라 아키텍처가 같아야
+> 하기 때문입니다. "GNN 을 골라서 썼다"고 쓰면 사실이 아닙니다.
+
 | 예측 대 실측 산점도 | `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png` | 완료 |
 | 선택성 점수 (JAK1 − JAK2) | `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/selectivity_shortlist.csv` | 완료 |
 | 선택성 분포 | `experiment/figures/selectivity_distribution.png` | 완료 |

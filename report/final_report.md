@@ -33,7 +33,7 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 
 ## 3. 계산 자원 제약과 모델 선택
 
-이 PC 실측값은 CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음이다. 활성 모델은 학습이 빠르고 CPU에서 성능 차이가 나는 구조를 쓰되 JAK1·JAK2 선택성을 같은 방식으로 내야 하므로 두 타겟에 같은 아키텍처를 썼다. JAK1은 메시지 전달 GNN과 지문 MLP를 모두 학습했고 GNN이 근소하게 나았다. JAK2는 GNN을 학습하지 않았고 지문 MLP만 썼다.
+이 PC 실측값은 CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음이다. 활성 모델은 두 타겟에 지문 MLP와 메시지 전달 GNN을 모두 학습해 비용과 성능을 재고, 스크리닝에는 지문 MLP를 썼다(5.2). 선택성이 두 예측의 차이라 아키텍처가 같아야 하고, GNN은 20만 개 라이브러리를 이 PC에서 돌릴 수 없다.
 
 | 벤치마크 | 환경 | 값 | 주의 |
 |---|---|---|:---|
@@ -75,39 +75,35 @@ ESOL MLP를 교육용 기준 모델로 학습했다(Scaffold 분리, test MAE 0.
 | logS > -4.0 통과 | 124 / 449 |
 근거: `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv`.
 
-### 5.2 JAK1 활성 모델
+### 5.2 활성 모델 — 두 구조를 두 타겟에 모두 학습
 
-ChEMBL에서 엄격한 필터(IC50/Ki/Kd, relation '=', 단위 nM, pChEMBL 존재, 유효성 주석 없음)로 학습 데이터를 모았다. 원시 14,601개, 고유 10,256개, assay 583개, pChEMBL 중앙값 8.02. 분할은골격 단위(fold = sha256(scaffold) % 10, test=0, valid=1, train≥2)이고 JAK1·JAK2 공통 화합물이 같은 fold로 가도록 공유했으며 분할 간 겹침은 0이다. 두 구조를 학습했고 GNN이 근소하게 나았으며 GNN을 골랐다. 예측값은 모델 추정값이다.
+ChEMBL에서 엄격한 필터(IC50/Ki/Kd, relation '=', 단위 nM, pChEMBL 존재, 유효성 주석 없음)로 모았다. 분할은 골격 단위(fold = sha256(scaffold) % 10, test=0, valid=1, train≥2)이고, JAK1·JAK2 공통 화합물이 같은 fold로 가도록 규칙을 공유해 선택성 비교가 한쪽 모델의 학습 화합물 위에서 계산되지 않게 했다. 분할 간 골격 겹침은 0이다.
 
-| 모델 | RMSE | MAE | R² | 피어슨 | 시간 |
-|---|---:|---:|---:|---:|---:|
-| JAK1 지문 MLP | 0.6608 | 0.4887 | 0.7341 | 0.8607 | 61.5초 |
-| JAK1 GNN | 0.6583 | 0.4924 | 0.7361 | 0.8584 | 547.7초 |
-근거: `experiment/activity_data/JAK1_activities.csv`, `experiment/activity_data/JAK1_summary.json`, `experiment/activity_model/JAK1_model_summary.json`.
+| 타겟 | 원시 | 고유 | assay | pChEMBL 중앙값 | train / valid / test |
+|---|---:|---:|---:|---:|---|
+| JAK1 | 14,601 | 10,256 | 583 | 8.02 | 8,077 / 980 / 1,199 |
+| JAK2 | 17,783 | 12,478 | 861 | 7.36 | 9,894 / 1,153 / 1,431 |
 
-### 5.3 JAK2 활성 모델
+| 타겟 | 모델 | RMSE | MAE | R² | 피어슨 | 시간 |
+|---|---|---:|---:|---:|---:|---:|
+| JAK1 | 지문 MLP | 0.6608 | 0.4887 | 0.7341 | 0.8607 | 61.5초 |
+| JAK1 | GNN | **0.6583** | 0.4924 | **0.7361** | 0.8584 | 547.7초 |
+| JAK2 | 지문 MLP | 0.7396 | 0.5555 | 0.5371 | 0.7514 | 132.5초 |
+| JAK2 | GNN | **0.7190** | **0.5427** | **0.5625** | **0.7578** | 1,996.9초 |
 
-같은 필터로 원시 17,783개, 고유 12,478개, assay 861개, pChEMBL 중앙값 7.36. 분할은 JAK1과 같은 골격 단위 규칙이며 JAK1·JAK2 공통 화합물이 같은 fold로 가도록 공유했다. 지문 MLP만 학습했다. 예측값은 모델 추정값이다.
+GNN이 두 타겟 모두에서 앞섰지만 폭이 비용에 못 미친다. JAK1은 9배를 써서 RMSE 0.4%, JAK2는 15배를 써서 2.8% 줄였다. 시간은 타겟마다 같은 세션·같은 1스레드 설정에서 쟀으므로 타겟 안에서의 배수는 비교 가능하다.
 
-| 지표 | 값 |
-|---|---:|
-| 원시 레코드 | 17,783 |
-| 고유 화합물 | 12,478 |
-| assay | 861 |
-| test RMSE | 0.7396 |
-| test MAE | 0.5555 |
-| test R² | 0.5371 |
-| 피어슨 | 0.7514 |
-| 시간 | 46.8초 |
-근거: `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_data/JAK2_summary.json`, `experiment/activity_model/JAK2_model_summary.json`.
+**스크리닝은 두 타겟 모두 지문 MLP로 돌렸다.** 선택성 점수가 JAK1 예측에서 JAK2 예측을 뺀 값이라 두 타겟이 같은 아키텍처여야 하고, 20만 개 라이브러리에 GNN을 쓰면 이 PC에서 끝나지 않는다. GNN은 그 선택이 무엇을 포기한 것인지 재기 위해 학습했고, 포기한 양이 위 표의 마지막 두 열이다.
 
-### 5.4 활성 예측 대 실측
+근거: `experiment/activity_data/JAK1_activities.csv`, `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_model/JAK1_model_summary.json`, `experiment/activity_model/JAK2_model_summary.json`.
+
+### 5.3 활성 예측 대 실측
 
 JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 따라가지만 동일 선상에 있지는 않다.
 ![활성 모델 예측 대 실측](../experiment/figures/activity_parity.png)
 근거: `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png`.
 
-### 5.5 선택성 점수와 후보 확정
+### 5.4 선택성 점수와 후보 확정
 
 선택성 점수는 예측 JAK1 pChEMBL − 예측 JAK2 pChEMBL다. 두 값을 뺐기 때문에 두 예측의 오차가 함께 커진다. 개별 활성 상관이 JAK1 r=0.855, JAK2 r=0.865인데 선택성은 r=0.505로 떨어진다. 105만 개 대표 채점에 315.7초(약 3,327개/초)가 걸렸다. 예측 JAK1 ≥ 7.0인 화합물만 남기고 선택성이 높은 순으로 2,000개를 확정했다. 선별된 후보의 예측 선택성은 1.62–3.82다.
 
@@ -221,7 +217,11 @@ ChEMBL 전체를 스크리닝했는데 학습 라벨도 거기서 나왔으니 �
 
 상위권 구조가 모두 믿을 만한 것은 아니다. 6~10위는 같은 분자의 입체이성질체 다섯 개다. 따라서 최종 후보를 "치료제"로 설명하지 않는다. 결합할 것으로 예측된 화합물이고, 도킹이 그 가설을 검증하는 단계다. 도킹 결과가 나오기 전까지는 구조 단위로 순위를 확정하지 않는다.
 
-근거: `experiment/screening_full/final_candidates.csv`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/applicability_summary.json`.
+순위표 윗줄만 그리면 같은 계열의 유사체가 늘어선다. 고리 뼈대(원자 종류와 결합 차수를 지운 generic framework)가 서로 다른 것만 골라 상위 화합물을 그렸다. 8개 중 6개는 ATP 경쟁적 키나아제 억제제의 모습이지만, 순위 6위는 이황화 결합을 가진 고리형 뎁시펩타이드로 그 범주가 아니다. 그림 자체가 순위표를 가설로 다뤄야 하는 이유를 보여준다.
+
+![고리 뼈대가 서로 다른 8개의 대표 후보 화합물](../experiment/figures/top_candidates.png)
+
+근거: `experiment/screening_full/final_candidates.csv`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/applicability_summary.json`, `experiment/figures/top_candidates.png`.
 
 ## 10. 한계와 다음 검증 단계
 

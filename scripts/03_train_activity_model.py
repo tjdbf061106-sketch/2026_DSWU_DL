@@ -330,13 +330,27 @@ def main() -> None:
         "torch_version": torch.__version__, "device": "cpu",
         "deterministic_mode": args.deterministic, "torch_threads": torch.get_num_threads(),
         "models_trained": sorted(results), "results": results,
-        "timings": timings, "selected_model": best,
+        "timings": timings,
+        # Two different questions, and reading one for the other puts a claim
+        # in the report that the pipeline never made. best_by_valid_rmse is
+        # which model won here. used_downstream is which one the screen
+        # actually ran on, and it is not a choice this script gets to make:
+        # the selectivity score subtracts a JAK2 prediction from a JAK1 one,
+        # so both have to come from the same architecture, and
+        # 09_score_selectivity.py loads the fingerprint checkpoint by name
+        # for both targets.
+        "best_by_valid_rmse": best,
+        "used_downstream": "morgan_fp_mlp",
+        "selection_note": (
+            "09_score_selectivity.py loads <label>_morgan_fp_mlp.pt for both "
+            "targets. A GNN winning here did not put it in the screen."),
         "note": "Predicted pChEMBL is a model estimate, not a measured binding affinity "
                 "and not evidence of clinical efficacy.",
     }
     (args.output_dir / f"{args.label}_model_summary.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(f"\n선택된 모델: {best}")
+    print(f"\n검증 RMSE 기준 우세: {best}")
+    print("스크리닝이 실제로 쓴 모델: morgan_fp_mlp (두 타깃 공통)")
     print(json.dumps(results, indent=2))
 
 
