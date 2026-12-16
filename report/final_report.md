@@ -102,9 +102,11 @@ ChEMBL에서 엄격한 필터(IC50/Ki/Kd, relation '=', 단위 nM, pChEMBL 존�
 근거: `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_data/JAK2_summary.json`, `experiment/activity_model/JAK2_model_summary.json`.
 
 ### 5.4 활성 예측 대 실측
+
 JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 따라가지만 동일 선상에 있지는 않다.
 ![활성 모델 예측 대 실측](../experiment/figures/activity_parity.png)
 근거: `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png`.
+
 ### 5.5 선택성 점수와 후보 확정
 
 선택성 점수는 예측 JAK1 pChEMBL − 예측 JAK2 pChEMBL다. 두 값을 뺐기 때문에 두 예측의 오차가 함께 커진다. 개별 활성 상관이 JAK1 r=0.855, JAK2 r=0.865인데 선택성은 r=0.505로 떨어진다. 105만 개 대표 채점에 315.7초(약 3,327개/초)가 걸렸다. 예측 JAK1 ≥ 7.0인 화합물만 남기고 선택성이 높은 순으로 2,000개를 확정했다. 선별된 후보의 예측 선택성은 1.62–3.82다.
