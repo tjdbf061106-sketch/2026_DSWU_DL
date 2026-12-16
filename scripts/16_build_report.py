@@ -1,0 +1,250 @@
+"""Turn the Skill's Markdown report into a .docx that meets the brief.
+
+The brief fixes two things a language model cannot set from inside Markdown:
+11 pt body text and a 20 page ceiling. Asking the model to produce .docx
+directly would make the format a thing it can get wrong; writing Markdown and
+converting here makes the format a property of this script, the same every
+time, and leaves the model the part it is actually good at.
+
+Page count is reported, not enforced: the brief says a shorter report wins a
+tie, so the number belongs in front of whoever decides what to cut.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+REPO = Path(__file__).resolve().parent.parent
+
+BODY_PT = 11.0          # 과제 요구
+LATIN_FONT = "Calibri"
+HANGUL_FONT = "맑은 고딕"
+CONTENT_CM = 16.0       # A4 너비에서 좌우 여백을 뺀 값
+INK_SOFT = RGBColor(0x66, 0x66, 0x66)
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def set_fonts(run, size_pt: float, bold: bool = False) -> None:
+    """한글과 라틴 문자에 각각 글꼴을 지정한다.
+
+    python-docx 의 run.font.name 은 라틴 문자에만 적용된다. 한글은 eastAsia
+    속성을 따로 넣어야 하고, 넣지 않으면 Word 가 기본 글꼴로 되돌린다.
+    """
+    run.font.size = Pt(size_pt)
+    run.font.name = LATIN_FONT
+    run.bold = bold
+    rpr = run._element.get_or_add_rPr()
+    rfonts = rpr.find(qn("w:rFonts"))
+    if rfonts is None:
+        rfonts = rpr.makeelement(qn("w:rFonts"), {})
+        rpr.append(rfonts)
+    rfonts.set(qn("w:eastAsia"), HANGUL_FONT)
+    rfonts.set(qn("w:ascii"), LATIN_FONT)
+    rfonts.set(qn("w:hAnsi"), LATIN_FONT)
+
+
+INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
+
+
+def add_rich_text(paragraph, text: str, size_pt: float) -> None:
+    """**굵게** 와 `코드` 만 해석한다. 보고서에 필요한 건 이 둘뿐이다."""
+    for piece in INLINE.split(text):
+        if not piece:
+            continue
+        if piece.startswith("**") and piece.endswith("**"):
+            set_fonts(paragraph.add_run(piece[2:-2]), size_pt, bold=True)
+        elif piece.startswith("`") and piece.endswith("`"):
+            run = paragraph.add_run(piece[1:-1])
+            set_fonts(run, size_pt - 0.5)
+            run.font.name = "Consolas"
+            run._element.get_or_add_rPr().find(qn("w:rFonts")).set(
+                qn("w:ascii"), "Consolas")
+        else:
+            set_fonts(paragraph.add_run(piece), size_pt)
+
+
+def split_row(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def is_separator(line: str) -> bool:
+    return bool(re.fullmatch(r"\|[\s:\-|]+\|", line.strip()))
+
+
+def add_table(document, rows: list[list[str]]) -> None:
+    table = document.add_table(rows=len(rows), cols=len(rows[0]))
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for r, row in enumerate(rows):
+        for c, cell_text in enumerate(row):
+            if c >= len(table.columns):
+                continue
+            cell = table.cell(r, c)
+            cell.text = ""
+            paragraph = cell.paragraphs[0]
+            paragraph.paragraph_format.space_before = Pt(2)
+            paragraph.paragraph_format.space_after = Pt(2)
+            add_rich_text(paragraph, cell_text, BODY_PT - 1)
+            if r == 0:
+                for run in paragraph.runs:
+                    run.bold = True
+
+
+def add_image(document, caption: str, source: Path) -> bool:
+    if not source.exists():
+        print(f"  그림 없음, 건너뜀  {source}")
+        return False
+    document.add_picture(str(source), width=Cm(CONTENT_CM))
+    document.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if caption:
+        paragraph = document.add_paragraph()
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run = paragraph.add_run(caption)
+        set_fonts(run, BODY_PT - 2)
+        run.font.color.rgb = INK_SOFT
+    return True
+
+
+IMAGE = re.compile(r"!\[(.*?)\]\((.+?)\)")
+
+
+def build(markdown_path: Path, out_path: Path) -> dict:
+    text = markdown_path.read_text(encoding="utf-8")
+    document = Document()
+
+    normal = document.styles["Normal"]
+    normal.font.size = Pt(BODY_PT)
+    normal.font.name = LATIN_FONT
+    normal.element.rPr.rFonts.set(qn("w:eastAsia"), HANGUL_FONT)
+    for section in document.sections:
+        section.left_margin = section.right_margin = Cm(2.5)
+        section.top_margin = section.bottom_margin = Cm(2.0)
+
+    counts = {"heading": 0, "table": 0, "image": 0, "missing_image": 0}
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+
+        if not line.strip():
+            i += 1
+            continue
+
+        if line.startswith("```"):
+            i += 1
+            block = []
+            while i < len(lines) and not lines[i].startswith("```"):
+                block.append(lines[i])
+                i += 1
+            paragraph = document.add_paragraph()
+            run = paragraph.add_run("\n".join(block))
+            set_fonts(run, BODY_PT - 1.5)
+            run.font.name = "Consolas"
+            i += 1
+            continue
+
+        image = IMAGE.fullmatch(line.strip())
+        if image:
+            source = (markdown_path.parent / image.group(2)).resolve()
+            if add_image(document, image.group(1), source):
+                counts["image"] += 1
+            else:
+                counts["missing_image"] += 1
+            i += 1
+            continue
+
+        if line.lstrip().startswith("|") and i + 1 < len(lines) \
+                and is_separator(lines[i + 1]):
+            rows = [split_row(line)]
+            i += 2
+            while i < len(lines) and lines[i].lstrip().startswith("|"):
+                rows.append(split_row(lines[i]))
+                i += 1
+            add_table(document, rows)
+            document.add_paragraph()
+            counts["table"] += 1
+            continue
+
+        heading = re.match(r"(#{1,4})\s+(.*)", line)
+        if heading:
+            level = len(heading.group(1))
+            paragraph = document.add_paragraph()
+            paragraph.paragraph_format.space_before = Pt(14 if level <= 2 else 10)
+            paragraph.paragraph_format.space_after = Pt(4)
+            add_rich_text(paragraph, heading.group(2),
+                          {1: 16.0, 2: 13.5, 3: 12.0}.get(level, BODY_PT))
+            for run in paragraph.runs:
+                run.bold = True
+            counts["heading"] += 1
+            i += 1
+            continue
+
+        bullet = re.match(r"\s*[-*]\s+(.*)", line)
+        if bullet:
+            paragraph = document.add_paragraph(style="List Bullet")
+            add_rich_text(paragraph, bullet.group(1), BODY_PT)
+            i += 1
+            continue
+
+        numbered = re.match(r"\s*\d+\.\s+(.*)", line)
+        if numbered:
+            paragraph = document.add_paragraph(style="List Number")
+            add_rich_text(paragraph, numbered.group(1), BODY_PT)
+            i += 1
+            continue
+
+        paragraph = document.add_paragraph()
+        paragraph.paragraph_format.space_after = Pt(6)
+        add_rich_text(paragraph, line.strip(), BODY_PT)
+        i += 1
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    document.save(out_path)
+    counts["characters"] = len(text)
+    return counts
+
+
+def estimate_pages(counts: dict) -> float:
+    """A4 11pt 한 쪽에 들어가는 양으로 어림한다. 그림은 쪽의 1/3로 본다."""
+    text_pages = counts["characters"] / 1800
+    return round(text_pages + counts["image"] / 3 + counts["table"] * 0.12, 1)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", default="report/final_report.md")
+    parser.add_argument("--output", default="report/final_report.docx")
+    args = parser.parse_args()
+
+    source = REPO / args.input
+    if not source.exists():
+        print(f"입력이 없습니다: {args.input}")
+        print("Skill 을 따라 보고서를 먼저 작성하세요.")
+        return 1
+
+    counts = build(source, REPO / args.output)
+    pages = estimate_pages(counts)
+
+    print(f"{args.input}  →  {args.output}")
+    print(f"  본문 {BODY_PT:g}pt, 한글 {HANGUL_FONT}")
+    print(f"  제목 {counts['heading']}개, 표 {counts['table']}개, "
+          f"그림 {counts['image']}개")
+    if counts["missing_image"]:
+        print(f"  경고: 없는 그림 {counts['missing_image']}개를 건너뛰었습니다")
+    print(f"  분량 추정 {pages}쪽", end="")
+    print("  — 20쪽 초과" if pages > 20 else "  (상한 20쪽)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

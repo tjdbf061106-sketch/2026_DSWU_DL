@@ -26,7 +26,9 @@ python -I scripts/13_check_skill_references.py
 3. `experiment/run_environment.json` — 이 PC의 자원 실측값
 4. `docs/progress.md` — 어느 단계가 끝났고 어느 단계가 안 끝났는지
 5. `skill/report_instructions.md` — 형식
-6. `report/` 에 보고서 작성
+6. `report/final_report.md` 에 보고서 작성
+7. `python -I scripts/16_build_report.py` 로 `.docx` 생성 —
+   11pt와 쪽수 상한은 이 단계가 맡습니다
 
 `skill/evidence_map.md` 의 `상태` 열이 판단 기준입니다. **완료**가 아닌 항목은
 결과를 가진 것처럼 쓰지 않습니다.
