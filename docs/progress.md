@@ -1,7 +1,7 @@
 # 진행 상황 체크리스트
 
 파이프라인 PDF 3장의 6단계 순서를 기준으로 한다. 상태는 저장소 파일로 확인한다.
-마지막 갱신: 2026-12-15
+마지막 갱신: 2026-12-16
 
 ---
 
@@ -25,15 +25,25 @@
 - [x] 백업 구조 확보 — 6N77
 - [x] 근거 기록 — `docs/target_selection.md`
 
-## 3단계 · 후보 거르기 (PDF 장 8–12) — ⚠️ 부분 완료
+## 3단계 · 후보 거르기 (PDF 장 8–12) — ✅ 완료
 
 - [x] ChEMBL 전체 행 수 확인 — 2,897,819
 - [x] 512 표본 Ro5 + scaffold 실행 — 453 통과 → 442 골격 → 449 대표
 - [x] 단계별 수·제외 사유 기록 — `experiment/filtering_summary.csv`
-- [ ] **전체 290만 개로 확대** ← PDF 8장이 허용, 탐색 다양성 점수에 직결
-      - [ ] 스트리밍 스크립트 작성 (현재 `01_screen_library.py`는 메모리 한계로 전체 불가)
-      - [ ] 실행 (단일코어 추정 50분, 970 분자/초 실측 기반)
-      - [ ] 대용량 중간파일 Git 제외 처리
+- [x] **전체 290만 개 스크리닝 완료** — 병렬 16샤드, 21분, 초당 2,310개
+
+      | | |
+      |---|---:|
+      | 입력 | 2,897,819 |
+      | Ro5 통과 | 2,502,039 |
+      | Ro5 탈락 | 395,765 |
+      | SMILES 오류 | 15 |
+      | 고유 Murcko 골격 | 781,760 |
+      | 대표 화합물 | 1,050,446 |
+
+- [x] 수지 검산 — 16샤드 각각 및 합계에서 `입력 = 통과 + 탈락 + 오류` 일치
+- [x] 재시작 안전성 실측 — 중단 후 재실행 0.98초, 산출 파일 SHA-256 동일
+- [x] 대용량 중간파일 Git 제외 처리
 
 ## 4단계 · 예측 모델 (PDF 장 13–14) — ✅ 완료
 
@@ -118,9 +128,12 @@
       | `experiment/candidate_ranking.csv` | 없음 — `screening_full/selectivity_shortlist.csv` 예정 |
       | `target_selection_audit/results/chembl_activity_count_audit.csv` | `experiment/chembl_activity_count_audit.csv` |
 - [ ] 실제 결과에 맞게 SKILL.md 갱신 (검산 규칙·중단 조건)
-- [x] matplotlib 그림 — 활성 모델 정확도(`activity_parity`), 모델 비용 대비 성능(`model_cost`)
-- [ ] matplotlib 그림 — 깔때기·물성 분포 (코드 작성 완료, 전체 스크리닝 결과 대기)
-- [ ] matplotlib 그림 — 선택성 분포, 최종 후보 구조
+- [x] **matplotlib 그림 8개 완성** (`08_make_figures.py`, 전부 저장소 결과 파일을 읽어 그림)
+      `activity_parity` · `model_cost` · `screening_funnel` · `property_distributions`
+      · `model_applicability` · `selectivity_distribution` · `admet_flags`
+      · `applicability_domain`
+- [ ] 도킹 결과 그림 — 역할별 점수 비교 (Colab 결과 대기)
+- [ ] 최종 후보 구조 그림
 - [ ] OpenCode 설치
 - [ ] Upstage Solar Pro 4 API 키 발급 (**사용자가 직접**)
 - [ ] Solar Pro 4로 보고서 생성 → `report/final_report.docx`
@@ -137,8 +150,10 @@
 
 | 항목 | 이유 |
 |---|---|
-| Docker Desktop 설치 | 관리자 권한·WSL2·재부팅 필요 |
 | Upstage Solar Pro 4 API 키 | 계정 발급은 대리 불가 |
+
+~~Docker Desktop 설치~~ — GNINA 릴리스 바이너리를 Colab GPU에서 돌리는 쪽으로
+바꿔서 필요 없어졌습니다.
 
 ## 다음 한 걸음
 
