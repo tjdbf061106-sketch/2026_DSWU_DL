@@ -72,9 +72,19 @@ def require_runtime(binary: str | None, gpu: bool) -> dict:
         version = subprocess.run([resolved, "--version"], capture_output=True,
                                  text=True, encoding="utf-8", errors="replace")
         if version.returncode != 0:
-            raise SystemExit(
-                f"{resolved} --version failed:\n{version.stderr.strip()}\n"
-                "  A CUDA build needs a matching driver; check nvidia-smi.")
+            detail = version.stderr.strip()
+            # The release build named "static" still loads the CUDA runtime
+            # dynamically, and the usual failure is that those .so files are
+            # installed but not on the search path -- which is not a driver
+            # problem, and saying so sends people to the wrong place.
+            hint = ("  A CUDA build needs a matching driver; check nvidia-smi."
+                    if "driver" in detail.lower() else
+                    "  If a shared library is missing, it is on the machine but\n"
+                    "  not on the search path: find the directory holding it and\n"
+                    "  add it to LD_LIBRARY_PATH, then try again.\n"
+                    "  On Colab the CUDA runtime ships with PyTorch, under\n"
+                    "  /usr/local/lib/python3*/dist-packages/nvidia/*/lib.")
+            raise SystemExit(f"{resolved} --version failed:\n{detail}\n{hint}")
         return {"mode": "binary", "binary": resolved, "gpu": gpu,
                 "gnina_version": (version.stdout or "").strip().splitlines()[0]
                 if version.stdout else ""}
