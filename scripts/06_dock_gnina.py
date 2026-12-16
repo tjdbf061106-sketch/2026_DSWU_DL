@@ -31,6 +31,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -108,7 +109,8 @@ def require_runtime(binary: str | None, gpu: bool) -> dict:
 
 def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
               *, runtime: dict, cpu: int, exhaustiveness: int, num_modes: int,
-              seed: int, autobox_padding: float, log_stem: Path) -> dict:
+              seed: int, autobox_padding: float, log_stem: Path,
+              echo: bool = True) -> dict:
     """One GNINA run, container or binary, with identical docking parameters."""
     out_sdf.unlink(missing_ok=True)
     use_gpu = bool(runtime.get("gpu"))
@@ -139,18 +141,44 @@ def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
     if not use_gpu:
         command.insert(len(prefix), "--no_gpu")
     started = time.perf_counter()
-    completed = subprocess.run(command, capture_output=True, text=True,
-                               encoding="utf-8", errors="replace")
+    # Docking hundreds of ligands takes hours, so the output is echoed as it
+    # arrives rather than captured and handed over at the end. Capturing it
+    # left the screen blank for the whole run, which gives a person no way to
+    # tell slow progress from a hung process -- the one thing they need to
+    # know while they decide whether to keep waiting. The logs are still
+    # written in full; they are just no longer the only copy.
+    out_lines: list[str] = []
+    err_lines: list[str] = []
+
+    def drain(stream, sink, echo):
+        for line in stream:
+            sink.append(line)
+            if echo:
+                print(line, end="", flush=True)
+        stream.close()
+
+    process = subprocess.Popen(command, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True,
+                               encoding="utf-8", errors="replace", bufsize=1)
+    readers = [
+        threading.Thread(target=drain, args=(process.stdout, out_lines, echo)),
+        threading.Thread(target=drain, args=(process.stderr, err_lines, echo)),
+    ]
+    for reader in readers:
+        reader.start()
+    returncode = process.wait()
+    for reader in readers:
+        reader.join()
     elapsed = time.perf_counter() - started
 
     log_stem.with_suffix(".stdout.log").write_text(
-        completed.stdout or "", encoding="utf-8")
+        "".join(out_lines), encoding="utf-8")
     log_stem.with_suffix(".stderr.log").write_text(
-        completed.stderr or "", encoding="utf-8")
+        "".join(err_lines), encoding="utf-8")
 
     return {
         "command": " ".join(command),
-        "returncode": completed.returncode,
+        "returncode": returncode,
         "seconds": round(elapsed, 2),
         "settings": {"cpu": cpu, "exhaustiveness": exhaustiveness,
                      "num_modes": num_modes, "seed": seed,
@@ -206,7 +234,7 @@ def validate(args, runtime: dict) -> dict:
     out_sdf = out_dir / "redock_KEV_poses.sdf"
 
     run = run_gnina(RECEPTOR, REDOCK_INPUT, CRYSTAL_LIGAND, out_sdf,
-                    runtime=runtime,
+                    runtime=runtime, echo=not args.quiet,
                     cpu=args.cpu, exhaustiveness=args.exhaustiveness,
                     num_modes=args.num_modes, seed=args.seed,
                     autobox_padding=args.autobox_add,
@@ -253,7 +281,7 @@ def dock_candidates(args, runtime: dict) -> dict:
     out_sdf = out_dir / f"{stem}_poses.sdf"
 
     run = run_gnina(RECEPTOR, ligand_rel, CRYSTAL_LIGAND, out_sdf,
-                    runtime=runtime,
+                    runtime=runtime, echo=not args.quiet,
                     cpu=args.cpu, exhaustiveness=args.exhaustiveness,
                     num_modes=args.num_modes, seed=args.seed,
                     autobox_padding=args.autobox_add,
@@ -309,6 +337,9 @@ def main() -> None:
     parser.add_argument("--num-modes", type=int, default=9)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--autobox-add", type=float, default=4.0)
+    parser.add_argument("--quiet", action="store_true",
+                        help="do not echo GNINA's output while it runs; the "
+                             "log files are written either way")
     parser.add_argument("--gnina-binary", default=None,
                         help="path to a GNINA release build; without it the "
                              "container image is used")
