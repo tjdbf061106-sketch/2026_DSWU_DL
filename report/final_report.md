@@ -105,8 +105,8 @@ ChEMBL에서 엄격한 필터(IC50/Ki/Kd, relation '=', 단위 nM, pChEMBL 존�
 JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 따라가지만 동일 선상에 있지는 않다.
 ![활성 모델 예측 대 실측](../experiment/figures/activity_parity.png)
 근거: `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png`.
-
 ### 5.5 선택성 점수와 후보 확정
+
 선택성 점수는 예측 JAK1 pChEMBL − 예측 JAK2 pChEMBL다. 두 값을 뺐기 때문에 두 예측의 오차가 함께 커진다. 개별 활성 상관이 JAK1 r=0.855, JAK2 r=0.865인데 선택성은 r=0.505로 떨어진다. 105만 개 대표 채점에 315.7초(약 3,327개/초)가 걸렸다. 예측 JAK1 ≥ 7.0인 화합물만 남기고 선택성이 높은 순으로 2,000개를 확정했다. 선별된 후보의 예측 선택성은 1.62–3.82다.
 
 | 지표 | 값 |
@@ -115,6 +115,8 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 | 후보 수 | 2,000 |
 | 예측 JAK1 ≥ 7.0 | 선별 기준 |
 | 예측 선택성 범위 | 1.62 – 3.82 |
+| 평균 예측 JAK1 | 5.14 |
+| 평균 선택성 | -0.17 |
 | 선택성 상관 (예측 vs 실측, 175개) | r = 0.505 |
 | 선택성 MAE | 0.343 |
 ![선택성 분포](../experiment/figures/selectivity_distribution.png)
@@ -135,7 +137,7 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 
 고친 기준은 **승인 약물의 90%보다 나쁘면 경고**다. 같은 승인 약물 15종으로 검증하면, 0.5 기준에서는 경고 0개 0종, 2개 이하 4종이었는데 백분위 기준에서는 경고 0개 6종, 2개 이하 14종, BBB 경고 0%가 된다. 보정 뒤에야 경고가 구별력을 가진다.
 
-보정 후 후보 2,000개 중 경고 0개 277개, 경고 2개 이하 1,558개다. 실행은 ADMET-AI 1.4.0, 별도 `.venv-admet` 환경, 98개 열(예측 49 + 승인약물 백분위 49), 예측 76.5초다. hERG와 ClinTox는 후보 선별에 쓸 수 없다. 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸리기 때문이다. 계열 특성이지 후보의 결함이 아니다. hERG와 ClinTox는 후보 선별에 쓸 수 없다. 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸리기 때문이다. 계열 특성이지 후보의 결함이 아니다.
+보정 후 후보 2,000개 중 경고 0개 277개, 경고 2개 이하 1,558개다. 실행은 ADMET-AI 1.4.0, 별도 `.venv-admet` 환경, 98개 열(예측 49 + 승인약물 백분위 49), 예측 76.5초다. hERG와 ClinTox는 후보 선별에 쓸 수 없다. 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸리기 때문이다. 계열 특성이지 후보의 결함이 아니다.
 
 ![후보 대 승인 약물 ADMET 경고율](../experiment/figures/admet_flags.png)
 근거: `docs/admet_calibration.md`, `experiment/screening_full/admet_predictions.csv`, `experiment/screening_full/admet_summary.json`, `experiment/screening_full/approved_jak1_drugs.csv`, `experiment/screening_full/admet_reference/admet_summary.json`, `experiment/figures/admet_flags.png`.
