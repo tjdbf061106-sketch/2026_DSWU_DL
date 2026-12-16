@@ -351,8 +351,10 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--autobox-add", type=float, default=4.0)
     parser.add_argument("--gnina-arg", action="append", default=[],
-                        help="passed straight to GNINA; repeatable. e.g. "
-                             "--gnina-arg --cnn --gnina-arg fast")
+                        help="passed straight to GNINA; repeatable. Join "
+                             "the value with '=' or a leading dash is read as "
+                             "the next option: --gnina-arg=--cnn "
+                             "--gnina-arg=fast")
     parser.add_argument("--quiet", action="store_true",
                         help="do not echo GNINA's output while it runs; the "
                              "log files are written either way")
