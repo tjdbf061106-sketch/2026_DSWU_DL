@@ -1,8 +1,37 @@
 # 보고서 형식 지침
 
-- 출력: `report/final_report.docx` 또는 `report/final_report.pdf`
-- 본문: 11pt, 최대 20페이지
-- 언어: 최종 제출 언어가 결정되기 전까지는 저장소의 실제 증거 언어에 맞춥니다.
-- 우선순위: 후보가 좁혀진 근거 → 표·그림 → 간결한 해석 → 한계
+- 출력: `report/final_report.docx` (또는 `report/final_report.pdf`)
+- 본문: **11pt**, 최대 **20페이지**
+- 언어: 한국어
+- 우선순위: 후보가 좁혀진 근거 → 표·그림 → 짧은 해석 → 한계
 
-필수 그림 후보는 후보 수 변화, 모델 점수 분포, 물성/ADMET 필터 결과, 최종 후보 구조입니다. 그림이 실제로 생성되지 않았으면 제목만 만들지 말고 해당 시각화가 없음을 기록합니다.
+## 분량
+
+채점 기준에 "동일 점수일 때 짧은 보고서가 우선"이라고 적혀 있습니다.
+20페이지는 상한이지 목표가 아닙니다. 같은 내용을 두 번 쓰지 않고,
+방법 설명보다 **숫자와 그림**을 앞세웁니다.
+
+## 그림
+
+`experiment/figures/`에 있는 것만 씁니다. 현재 있는 것:
+
+| 파일 | 보여주는 것 |
+|---|---|
+| `experiment/figures/screening_funnel.png` | 단계별 후보 수 변화 |
+| `experiment/figures/property_distributions.png` | 물성 분포 |
+| `experiment/figures/activity_parity.png` | 활성 모델 예측 대 실측 |
+| `experiment/figures/model_cost.png` | 모델 비용 대비 성능 |
+| `experiment/figures/model_applicability.png` | 라이브러리 예측 분포 |
+| `experiment/figures/selectivity_distribution.png` | 선택성 분포 |
+| `experiment/figures/admet_flags.png` | 후보 대 승인 약물 ADMET 경고율 |
+| `experiment/figures/applicability_domain.png` | 학습 범위와의 거리 |
+
+**없는 그림의 제목만 만들지 않습니다.** 해당 시각화가 없으면 없다고 씁니다.
+
+## 숫자를 쓸 때
+
+- 이 PC에서 잰 값과 다른 PC에서 잰 값을 섞지 않습니다.
+  후자는 `experiment/benchmark_admet_5core_metadata.json` 과
+  `experiment/benchmark_gnina_5core_metadata.json` 두 건뿐이고,
+  보고서에서 그 사실을 밝힙니다.
+- 예측값과 실측값을 같은 표에 넣을 때는 열 이름으로 구분합니다.

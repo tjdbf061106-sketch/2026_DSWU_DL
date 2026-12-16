@@ -1,17 +1,106 @@
 # 증거 연결표
 
-실제 실행 후 아래 표의 `상태`와 `근거 파일`을 갱신합니다. 현재는 실행 전이므로 모든 항목이 미확정입니다.
+보고서의 모든 주장은 이 표를 통해 저장소의 파일로 되짚을 수 있어야 합니다.
+`상태`가 **실행 중**이거나 **미실행**인 항목은 결과가 있는 것처럼 쓰지 않습니다.
 
-| 보고서 주장 또는 요소 | 근거 파일 | 상태 |
+경로는 모두 저장소 루트 기준 전체 경로입니다. 줄여 쓰면 사람은 알아봐도
+Solar Pro4는 파일을 못 찾습니다. 아래 명령으로 기계 검사할 수 있습니다.
+
+```
+python -I scripts/13_check_skill_references.py
+```
+
+## 1. 질병·타겟·구조
+
+| 보고서 주장 | 근거 파일 | 상태 |
 |---|---|---|
-| 타겟·PDB 선정 근거 | `configs/project.local.yaml`, 타겟 조사 기록 | 미확정 |
-| 입력 화합물 수와 출처 | `experiment/inputs_manifest.csv` | 미실행 |
-| ADMET-AI 5코어 처리량 | `experiment/benchmark_admet_5core_metadata.json`, `docs/benchmark_admet_5core.md` | 완료 |
-| GNINA 5코어 단일 리간드 시간 | `experiment/benchmark_gnina_5core_metadata.json`, `docs/benchmark_gnina_5core.md` | 완료 |
-| 활성/결합 예측 | `experiment/screening_results.csv`, `run_metadata.json` | 미실행 |
-| ADMET·물성 필터 | `experiment/screening_results.csv`, `filtering_summary.csv` | 미실행 |
-| 도킹 결과(선택) | `experiment/screening_results.csv`, 도킹 실행 기록 | 미실행 |
-| 최종 후보와 순위 | `experiment/candidate_ranking.csv` | 미실행 |
-| 보고서 그림 | `experiment/figures/` | 미실행 |
+| 질병·하위유형·타겟 선정 근거 | `docs/target_selection.md` | 완료 |
+| 타겟 후보 비교 (JAK1 / JAK2 / TYK2) | `experiment/target_audit/target_candidates.csv`, `experiment/target_audit/target_comparison_JAK1_vs_JAK2.csv`, `experiment/target_audit/target_comparison_TYK2_vs_JAK1.csv` | 완료 |
+| 안티타겟 공통 화합물 수 | `experiment/target_audit/target_comparison_JAK1_vs_JAK2_overlap.json` | 완료 |
+| ChEMBL 활성 데이터 수 검산 | `experiment/chembl_activity_count_audit.csv` | 완료 |
+| PDB 구조 선정 (6N7A) | `experiment/rcsb_top5_structure_audit.csv`, `experiment/target_audit/JAK1_receptor_candidates.csv` | 완료 |
+| 수집 출처·시각 기록 | `experiment/target_audit/provenance.json`, `experiment/target_audit/JAK1_receptor_provenance.json` | 완료 |
 
-Solar Pro4는 `상태`가 미실행인 항목을 결과처럼 서술하지 않습니다.
+## 2. 계산 자원과 모델 선택
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 이 PC의 자원 실측 (CPU·RAM·GPU 유무) | `experiment/run_environment.json` | 완료 |
+| ADMET-AI 처리량 (다른 PC 기록) | `experiment/benchmark_admet_5core_metadata.json`, `docs/benchmark_admet_5core.md` | 완료 |
+| GNINA 단일 리간드 시간 (다른 PC 기록) | `experiment/benchmark_gnina_5core_metadata.json`, `docs/benchmark_gnina_5core.md` | 완료 |
+| 모델 비용 대비 성능 | `experiment/figures/model_cost.png` | 완료 |
+
+> 벤치마크 두 건은 **다른 PC에서 측정한 값**입니다. 이 PC 실측과 섞어 쓰지 않습니다.
+
+## 3. 라이브러리 스크리닝
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 입력 라이브러리 출처와 SHA-256 | `experiment/inputs_manifest.csv` | 완료 |
+| 표본 512개 파이프라인 검산 | `experiment/screening/counts.json`, `experiment/screening/audit.csv`, `experiment/screening/representatives.csv` | 완료 |
+| 단계별 제외 사유 | `experiment/filtering_summary.csv` | 완료 |
+| **전체 290만 개 스크리닝** | `experiment/screening_full/full_library_summary.json` | 완료 |
+| 후보 수 변화 (깔때기) | `experiment/figures/screening_funnel.png` | 완료 |
+| 물성 분포 | `experiment/figures/property_distributions.png` | 완료 |
+
+## 4. 예측 모델
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 용해도 회귀 성능 | `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv` | 완료 |
+| 활성 학습 데이터 (JAK1·JAK2) | `experiment/activity_data/JAK1_activities.csv`, `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_data/JAK1_summary.json`, `experiment/activity_data/JAK2_summary.json` | 완료 |
+| 활성 모델 성능·분할·재현성 | `experiment/activity_model/JAK1_model_summary.json`, `experiment/activity_model/JAK2_model_summary.json` | 완료 |
+| 예측 대 실측 산점도 | `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png` | 완료 |
+| 선택성 점수 (JAK1 − JAK2) | `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/selectivity_shortlist.csv` | 완료 |
+| 선택성 분포 | `experiment/figures/selectivity_distribution.png` | 완료 |
+| 모델 적용 범위 | `experiment/figures/model_applicability.png` | 완료 |
+
+## 5. ADMET
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| ADMET 예측값 (후보 2,000개) | `experiment/screening_full/admet_predictions.csv`, `experiment/screening_full/admet_summary.json` | 완료 |
+| **기준값 보정 근거** | `docs/admet_calibration.md` | 완료 |
+| 승인 약물 참조 집합 | `experiment/screening_full/approved_jak1_drugs.csv`, `experiment/screening_full/admet_reference/admet_summary.json` | 완료 |
+| 후보 대 승인 약물 경고율 | `experiment/figures/admet_flags.png` | 완료 |
+
+> hERG와 ClinTox는 승인 JAK 억제제가 후보만큼, 혹은 더 많이 걸립니다.
+> **후보 선별 근거로 쓰지 않습니다.** 근거는 `docs/admet_calibration.md`.
+
+## 6. 순위표 신뢰도
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 적용 범위 (학습 집합과의 유사도) | `experiment/screening_full/applicability_summary.json`, `experiment/figures/applicability_domain.png` | 완료 |
+| 학습 화합물 혼입 비율 | `experiment/screening_full/applicability_summary.json` | 완료 |
+| 실측값 대비 절차 검증 | `experiment/screening_full/applicability_summary.json` | 완료 |
+| 후보별 적용 범위·혼입 표시 | `experiment/screening_full/final_candidates.csv` (`in_training`, `nearest_training_tanimoto`) | 완료 |
+
+> 후보의 81%가 학습 범위 밖입니다. 순위표는 **결과가 아니라 가설**로 서술합니다.
+
+## 7. 도킹
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 수용체 준비 결정 | `docs/receptor_preparation.md`, `experiment/receptor/6N7A_B_preparation.json` | 완료 |
+| 수용체·결정 리간드 파일 | `experiment/receptor/6N7A_B_receptor.pdb`, `experiment/receptor/6N7A_B_KEV_reference.sdf` | 완료 |
+| 도킹 대상과 대조군 구성 | `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json` | 완료 |
+| 리간드 3D 생성 기록 | `experiment/docking/docking_set_preparation.json` | 완료 |
+| **재도킹 검증 (RMSD)** | `experiment/docking/redock_KEV_result.json` | 실행 중 |
+| 후보 도킹 점수 | `experiment/docking/docking_set_scores.csv` | 실행 중 |
+| 도킹 실행 기록·명령 | `experiment/docking/docking_set_docking_result.json` | 실행 중 |
+
+> 도킹 점수는 **역할별로 비교**합니다.
+> `experiment/docking/docking_set.csv` 의 `role` 열이
+> `positive_approved` / `positive_known` / `negative_implausible` / `candidate`
+> 입니다. 음성 대조군이 승인 약물만큼 점수를 받았다면 도킹이 걸러내지
+> 못한 것이고, 그 사실을 그대로 씁니다.
+
+## 8. 재현
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 전체 진행 상황 | `docs/progress.md` | 완료 |
+| 환경 구성 | `docs/environment_setup.md` | 완료 |
+| Colab 도킹 실행 | `notebooks/gnina_docking_colab.ipynb` | 완료 |
+| Skill 참조 무결성 | `scripts/13_check_skill_references.py` | 완료 |
