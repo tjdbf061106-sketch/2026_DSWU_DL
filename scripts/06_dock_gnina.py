@@ -110,7 +110,7 @@ def require_runtime(binary: str | None, gpu: bool) -> dict:
 def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
               *, runtime: dict, cpu: int, exhaustiveness: int, num_modes: int,
               seed: int, autobox_padding: float, log_stem: Path,
-              echo: bool = True) -> dict:
+              echo: bool = True, extra: tuple[str, ...] = ()) -> dict:
     """One GNINA run, container or binary, with identical docking parameters."""
     out_sdf.unlink(missing_ok=True)
     use_gpu = bool(runtime.get("gpu"))
@@ -127,7 +127,7 @@ def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
         def at(p): return f"/work/{p}"
         out_arg = f"/work/{out_sdf.relative_to(REPO).as_posix()}"
 
-    command = prefix + [
+    command = prefix + list(extra) + [
         "-r", at(receptor),
         "-l", at(ligands),
         "--autobox_ligand", at(autobox),
@@ -176,13 +176,24 @@ def run_gnina(receptor: str, ligands: str, autobox: str, out_sdf: Path,
     log_stem.with_suffix(".stderr.log").write_text(
         "".join(err_lines), encoding="utf-8")
 
+    # Asking for the GPU is not the same as getting it. Recording the flag as
+    # though it were the outcome is how a CPU-only run was taken for a GPU one
+    # for two hours; GNINA says plainly when it found no device, so read that.
+    said = "".join(out_lines) + "".join(err_lines)
+    gpu_refused = "No GPU detected" in said
+    gpu_used = use_gpu and not gpu_refused
+
     return {
         "command": " ".join(command),
         "returncode": returncode,
         "seconds": round(elapsed, 2),
         "settings": {"cpu": cpu, "exhaustiveness": exhaustiveness,
                      "num_modes": num_modes, "seed": seed,
-                     "autobox_add": autobox_padding, "gpu": use_gpu},
+                     "autobox_add": autobox_padding,
+                     "gpu_requested": use_gpu, "gpu_used": gpu_used,
+                     "extra": list(extra)},
+        "warning": ("GNINA reported no GPU; CNN scoring ran on CPU"
+                    if gpu_refused else None),
     }
 
 
@@ -235,6 +246,7 @@ def validate(args, runtime: dict) -> dict:
 
     run = run_gnina(RECEPTOR, REDOCK_INPUT, CRYSTAL_LIGAND, out_sdf,
                     runtime=runtime, echo=not args.quiet,
+                    extra=tuple(args.gnina_arg),
                     cpu=args.cpu, exhaustiveness=args.exhaustiveness,
                     num_modes=args.num_modes, seed=args.seed,
                     autobox_padding=args.autobox_add,
@@ -282,6 +294,7 @@ def dock_candidates(args, runtime: dict) -> dict:
 
     run = run_gnina(RECEPTOR, ligand_rel, CRYSTAL_LIGAND, out_sdf,
                     runtime=runtime, echo=not args.quiet,
+                    extra=tuple(args.gnina_arg),
                     cpu=args.cpu, exhaustiveness=args.exhaustiveness,
                     num_modes=args.num_modes, seed=args.seed,
                     autobox_padding=args.autobox_add,
@@ -337,6 +350,9 @@ def main() -> None:
     parser.add_argument("--num-modes", type=int, default=9)
     parser.add_argument("--seed", type=int, default=13)
     parser.add_argument("--autobox-add", type=float, default=4.0)
+    parser.add_argument("--gnina-arg", action="append", default=[],
+                        help="passed straight to GNINA; repeatable. e.g. "
+                             "--gnina-arg --cnn --gnina-arg fast")
     parser.add_argument("--quiet", action="store_true",
                         help="do not echo GNINA's output while it runs; the "
                              "log files are written either way")
