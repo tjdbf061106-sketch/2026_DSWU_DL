@@ -56,8 +56,10 @@ def whole_molecules(path: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--poses",
-                        default="experiment/docking/docking_set_poses.sdf")
+    parser.add_argument("--poses", nargs="+",
+                        default=["experiment/docking/docking_set_poses.sdf"],
+                        help="one or more pose files; a run split in two by a "
+                             "time limit is read back as one set")
     parser.add_argument("--roles",
                         default="experiment/docking/docking_set.csv")
     parser.add_argument("--output-dir", type=Path,
@@ -66,36 +68,38 @@ def main() -> None:
                         help="higher is a stronger predicted bind")
     args = parser.parse_args()
 
-    poses_path = REPO / args.poses
-    if not poses_path.exists():
+    found = [REPO / p for p in args.poses if (REPO / p).exists()]
+    if not found:
         raise SystemExit(f"포즈 파일이 없습니다: {args.poses}")
+    for path in found:
+        print(f"읽음  {path.relative_to(REPO).as_posix()}")
 
     roles = pd.read_csv(REPO / args.roles)
     expected = len(roles)
 
-    supplier = Chem.SDMolSupplier()
-    supplier.SetData(whole_molecules(poses_path), sanitize=False, removeHs=False)
-
     best: dict[str, dict] = {}
     poses_read = 0
-    for mol in supplier:
-        if mol is None:
-            continue
-        poses_read += 1
-        name = mol.GetProp("_Name") if mol.HasProp("_Name") else "unnamed"
-        row = {"chembl_id": name}
-        for prop in POSE_PROPERTIES:
-            if mol.HasProp(prop):
-                try:
-                    row[prop] = float(mol.GetProp(prop))
-                except ValueError:
-                    pass
-        key = row.get(args.score)
-        if key is None:
-            continue
-        current = best.get(name)
-        if current is None or key > current.get(args.score, float("-inf")):
-            best[name] = row
+    for path in found:
+        supplier = Chem.SDMolSupplier()
+        supplier.SetData(whole_molecules(path), sanitize=False, removeHs=False)
+        for mol in supplier:
+            if mol is None:
+                continue
+            poses_read += 1
+            name = mol.GetProp("_Name") if mol.HasProp("_Name") else "unnamed"
+            row = {"chembl_id": name}
+            for prop in POSE_PROPERTIES:
+                if mol.HasProp(prop):
+                    try:
+                        row[prop] = float(mol.GetProp(prop))
+                    except ValueError:
+                        pass
+            key = row.get(args.score)
+            if key is None:
+                continue
+            current = best.get(name)
+            if current is None or key > current.get(args.score, float("-inf")):
+                best[name] = row
 
     if not best:
         raise SystemExit("읽을 수 있는 포즈가 없습니다. 아직 아무것도 "
@@ -129,7 +133,7 @@ def main() -> None:
 
     summary = {
         "read_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "poses_file": args.poses,
+        "poses_files": [p.relative_to(REPO).as_posix() for p in found],
         "complete": complete,
         "ligands_docked": done,
         "ligands_planned": expected,

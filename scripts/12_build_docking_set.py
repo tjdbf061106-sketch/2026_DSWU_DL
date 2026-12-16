@@ -70,6 +70,10 @@ def main() -> None:
                         help="how many novel candidates to dock")
     parser.add_argument("--known", type=int, default=40)
     parser.add_argument("--implausible", type=int, default=30)
+    parser.add_argument("--exclude", default=None,
+                        help="CSV of compounds already docked; they are left "
+                             "out so a second run finishes the set rather "
+                             "than repeating it")
     parser.add_argument("--max-admet-flags", type=int, default=3,
                         help="novel candidates carrying more concerns than "
                              "this are not worth a docking slot")
@@ -85,6 +89,17 @@ def main() -> None:
 
     candidates = candidates.sort_values("final_rank")
     candidates["implausible"] = candidates["canonical_smiles"].apply(implausible)
+
+    # A run that ran out of time leaves its finished ligands on disk. Docking
+    # them again would spend the same hours to learn the same thing, so they
+    # are dropped here and the two score tables are read together afterwards.
+    already = set()
+    if args.exclude:
+        done = pd.read_csv(REPO / args.exclude)
+        already = set(done["chembl_id"])
+        print(f"이미 끝남  {len(already):,}개 제외")
+        candidates = candidates[~candidates["chembl_id"].isin(already)]
+        approved = approved[~approved["chembl_id"].isin(already)]
 
     picks = []
 
