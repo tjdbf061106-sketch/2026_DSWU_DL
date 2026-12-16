@@ -23,6 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SUFFIXES = ("_poses.sdf", "_scores.csv", "_docking_result.json")
+MANIFEST = "_ligands.txt"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -40,6 +41,23 @@ def write_molecules(molecules, path: Path) -> None:
     for molecule in molecules:
         writer.write(molecule)
     writer.close()
+
+
+def names(molecules) -> str:
+    return "\n".join(m.GetProp("_Name") for m in molecules) + "\n"
+
+
+def same_ligands(backup: Path, stem: str, chunk) -> bool:
+    """백업의 묶음이 지금 돌리려는 리간드와 같은지 본다.
+
+    후보 수를 바꾸면 전체 목록이 길어지고 묶음 경계가 밀립니다. 이름을 확인
+    하지 않으면 chunk003 은 끝났다고 건너뛰는데 그 안의 리간드는 지난번과
+    달라서, 도킹하지 않은 것을 도킹했다고 기록하게 됩니다.
+    """
+    manifest = backup / f"{stem}{MANIFEST}"
+    if not manifest.exists():
+        return False   # 이름을 적기 전에 만든 백업이면 믿지 않는다
+    return manifest.read_text(encoding="utf-8") == names(chunk)
 
 
 def minutes(seconds: float) -> str:
@@ -88,20 +106,24 @@ def main() -> int:
     started = time.time()
     finished = 0      # 이번 세션에서 실제로 도킹한 수
     covered = 0       # 건너뛴 것까지 포함한 누적
+    realigned = 0     # 백업과 리간드가 달라 다시 돈 묶음
 
     for index, chunk in enumerate(chunks):
         stem = f"chunk{index:03d}"
         label = f"[{index + 1}/{len(chunks)}] {stem}"
 
         if backup and (backup / f"{stem}_poses.sdf").exists():
-            for suffix in SUFFIXES:
-                source = backup / f"{stem}{suffix}"
-                if source.exists():
-                    shutil.copy(source, out_dir / f"{stem}{suffix}")
-            covered += len(chunk)
-            print(f"{label}  이미 끝남, 건너뜀  ({covered}/{len(molecules)})",
-                  flush=True)
-            continue
+            if same_ligands(backup, stem, chunk):
+                for suffix in SUFFIXES:
+                    source = backup / f"{stem}{suffix}"
+                    if source.exists():
+                        shutil.copy(source, out_dir / f"{stem}{suffix}")
+                covered += len(chunk)
+                print(f"{label}  이미 끝남, 건너뜀  ({covered}/{len(molecules)})",
+                      flush=True)
+                continue
+            print(f"{label}  백업의 리간드가 다릅니다 — 다시 돕니다", flush=True)
+            realigned += 1
 
         chunk_sdf = out_dir / f"{stem}.sdf"
         write_molecules(chunk, chunk_sdf)
@@ -127,6 +149,8 @@ def main() -> int:
                 source = out_dir / f"{stem}{suffix}"
                 if source.exists():
                     shutil.copy(source, backup / f"{stem}{suffix}")
+            (backup / f"{stem}{MANIFEST}").write_text(names(chunk),
+                                                      encoding="utf-8")
 
         finished += len(chunk)
         covered += len(chunk)
@@ -142,6 +166,9 @@ def main() -> int:
 
     print(f"\n이번 세션 {finished}개, 누적 {covered}/{len(molecules)}개, "
           f"{minutes(time.time() - started)}")
+    if realigned:
+        print(f"묶음 {realigned}개는 백업과 리간드가 달라 다시 돌았습니다. "
+              "후보 수를 바꾸면 경계가 밀립니다.")
     if backup:
         kept = len(list(backup.glob("*_poses.sdf")))
         print(f"백업에 묶음 {kept}개가 있습니다. 끊겨도 다시 실행하면 이어서 합니다.")
