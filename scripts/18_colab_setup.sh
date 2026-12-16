@@ -11,8 +11,14 @@
 # already backed up.
 set -euo pipefail
 
-# 어느 단계에서 멈췄는지 화면에 남깁니다. set -e 로 끝나면 마지막 줄이
-# 원인과 멀리 떨어져 있어서, 오류만 보고는 어느 단계인지 알 수 없습니다.
+# 화면에 찍으면서 로그 파일에도 남깁니다. 실패하면 부른 쪽이 이 파일의
+# 끝을 읽어 오류 메시지에 넣습니다. 긴 출력 속에서 원인을 찾아 올리는 일을
+# 사람에게 시키지 않기 위해서입니다.
+LOG=${LOG:-/content/setup.log}
+exec > >(tee "$LOG") 2>&1
+
+# 어느 단계에서 멈췄는지 남깁니다. set -e 로 끝나면 마지막 줄이 원인과
+# 멀리 떨어져 있어서, 오류만 보고는 어느 단계인지 알 수 없습니다.
 trap 'echo; echo "!!! ${STEP:-준비} 단계에서 멈췄습니다 (줄 $LINENO)"' ERR
 
 REPO_URL=https://github.com/tjdbf061106-sketch/2026_DSWU_DL
