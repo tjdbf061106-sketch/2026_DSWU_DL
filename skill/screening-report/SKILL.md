@@ -78,9 +78,13 @@ python -I scripts/13_check_skill_references.py
 
 - `experiment/docking/redock_KEV_result.json` 의 `passed` 가 `true`.
   **거짓이면 후보 도킹 결과를 보고서에 쓰지 않습니다.**
-- `experiment/docking/docking_set_scores.csv` 의 화합물이
+- `experiment/docking/docking_scores_partial.csv` 의 화합물이
   `experiment/docking/docking_set.csv` 의 입력과 대응하고,
-  실패한 화합물도 수와 함께 기록됨
+  돌지 않은 화합물도 수와 함께 기록됨
+- 도킹은 20개씩 묶어 돌리므로 **중간에 끊긴 채로 끝날 수 있습니다.**
+  `experiment/docking/docking_partial_summary.json` 의 `by_role` 이
+  역할마다 `planned` 중 `docked` 가 몇 개인지 말합니다. 그 수를 쓰고,
+  돌지 않은 분자의 점수를 추정해서 채우지 마십시오.
 - 점수는 **역할별로** 비교. 순위표 맨 위만 읽지 않음
 - GNINA의 `CNNaffinity`(높을수록 강함)와 `minimizedAffinity`(낮을수록 강함)를
   섞지 않음

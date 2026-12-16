@@ -87,14 +87,21 @@ python -I scripts/13_check_skill_references.py
 | 도킹 대상과 대조군 구성 | `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json` | 완료 |
 | 리간드 3D 생성 기록 | `experiment/docking/docking_set_preparation.json` | 완료 |
 | **재도킹 검증 (RMSD)** | `experiment/docking/redock_KEV_result.json` | 실행 중 |
-| 후보 도킹 점수 | `experiment/docking/docking_set_scores.csv` | 실행 중 |
-| 도킹 실행 기록·명령 | `experiment/docking/docking_set_docking_result.json` | 실행 중 |
+| 후보 도킹 점수 | `experiment/docking/docking_scores_partial.csv` | 실행 중 |
+| 도킹 진행 상황 | `experiment/docking/docking_partial_summary.json` | 실행 중 |
+| **역할별 점수 비교 그림** | `experiment/figures/docking_roles.png` | 실행 중 |
+| 최종 후보 구조 그림 | `experiment/figures/top_candidates.png` | 완료 |
 
 > 도킹 점수는 **역할별로 비교**합니다.
 > `experiment/docking/docking_set.csv` 의 `role` 열이
 > `positive_approved` / `positive_known` / `negative_implausible` / `candidate`
 > 입니다. 음성 대조군이 승인 약물만큼 점수를 받았다면 도킹이 걸러내지
 > 못한 것이고, 그 사실을 그대로 씁니다.
+>
+> **도킹이 끝까지 가지 못했으면** `experiment/docking/docking_partial_summary.json`
+> 의 `by_role` 에 역할별로 **몇 개 중 몇 개**가 끝났는지 들어 있습니다.
+> 그 수를 그대로 쓰고, 끝나지 않은 역할은 빈 칸으로 두십시오.
+> 돌지 않은 분자의 점수를 추정해서 채우지 마십시오.
 
 ## 8. 재현
 
@@ -102,5 +109,7 @@ python -I scripts/13_check_skill_references.py
 |---|---|---|
 | 전체 진행 상황 | `docs/progress.md` | 완료 |
 | 환경 구성 | `docs/environment_setup.md` | 완료 |
-| Colab 도킹 실행 | `notebooks/gnina_docking_colab.ipynb` | 완료 |
+| Colab 도킹 실행 | `notebooks/docking_colab.ipynb` | 완료 |
+| Colab 설치·실행 스크립트 | `scripts/18_colab_setup.sh` | 완료 |
+| 끊겨도 이어지는 묶음 도킹 | `scripts/17_dock_in_chunks.py` | 완료 |
 | Skill 참조 무결성 | `scripts/13_check_skill_references.py` | 완료 |
