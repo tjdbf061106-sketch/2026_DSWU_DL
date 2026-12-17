@@ -68,10 +68,25 @@ export LD_LIBRARY_PATH="$LIBS:${LD_LIBRARY_PATH:-}"
 PROBE=$("$GNINA" -r /dev/null -l /dev/null 2>&1 || true)
 if echo "$PROBE" | grep -q 'No GPU detected'; then
   GPU_FLAG=""
-  echo "  GPU 없음 — CPU 로 돕니다 (분자당 약 75초)"
+  echo "  GPU 없음 — CPU 로 돕니다 (분자당 약 86초)"
 else
   GPU_FLAG="--gpu"
-  echo "  GPU 사용 (분자당 약 45~70초)"
+  echo "  GPU 사용"
+fi
+
+# REQUIRE_GPU=1 이면 재어 봅니다. 위의 판단은 GNINA 가 하는 말을 읽은
+# 것뿐이고, 장치를 잡았다고 해놓고 CPU 로 도는 경우를 걸러내지 못합니다.
+# 한 분자를 GPU 와 CPU 로 각각 돌려 시간을 비교합니다. 2~3분 걸립니다.
+if [ "${REQUIRE_GPU:-0}" = "1" ]; then
+  echo
+  STEP="GPU 확인"
+  if ! python3 -u -I scripts/21_check_gpu.py \
+        --gnina-binary "$GNINA" --cpu "$(nproc)"; then
+    echo
+    echo "  GPU 로 돌리라고 하셨는데 GPU 로 돌지 않습니다. 멈춥니다."
+    echo "  CPU 로라도 돌리시려면 REQUIRE_GPU 를 빼고 다시 실행하십시오."
+    exit 1
+  fi
 fi
 
 CPUS=$(nproc)
