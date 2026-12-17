@@ -4,7 +4,7 @@
 
 ## 1. 한 줄 요약과 최종 후보
 
-ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 ADMET 경고를 거친 뒤 **최종 후보 2,000개**를 확정했다. 이 중 236개(11.8%)는 학습에 쓴 화합물이고 81%는 모델 적용 범위 밖이다. 이 순위표는 결과가 아니라 가설이며, 도킹은 이 가설을 물리로 검증하는 단계로 아직 실행되지 않았다.
+ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 ADMET 경고를 거친 뒤 **최종 후보 2,000개**를 확정했다. 이 중 236개(11.8%)는 학습에 쓴 화합물이고 81%는 모델 적용 범위 밖이다. 이 순위표는 결과가 아니라 가설이며, 도킹은 이 가설을 물리로 검증하는 단계로 **479개 중 140개까지 진행**됐다.
 
 | 단계 | 남은 수 |
 |---|---:|
@@ -13,11 +13,12 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 | 골격 대표 | 1,050,446 |
 | 예측 JAK1 ≥ 7.0 + 선택성 순 | 2,000 |
 | 그중 in_training | 236 (11.8%) |
+
 근거: `experiment/screening_full/full_library_summary.json`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/admet_summary.json`, `experiment/screening_full/applicability_summary.json`.
 
 ## 2. 질병·하위유형·타겟·안티타겟·PDB 구조 선정 근거
 
-질환은 류마티스 관절염(MONDO_0008383), 하위유형은 혈청형이 아니라 치료 단계로 정의했다. 승인된 JAK 억제제가 실제 적응증을 갖는 csDMARD 불충분 반응 중등도–중증 활동성 환자다. 타겟은 JAK1(억제)이다. TYK2보다 학습 데이터가 약 1.7배 많다(chEMBL 고유 화합물 10,256개 대 5,920개). 안티타겟은 JAK2로, JAK1·JAK2 공통 화합물이 8,278개(JAK1 집합의 80.7%)다. TYK2를 안티타겟으로 쓰면 공통 화합물은 3,288개에 그친다. PDB 구조는 6N7A다. X-ray 1.33 Å, 변이 없음, JH1 키나아제 도메인(잔기 854–1154), 약물 크기 리간드 KEV 하나뿐이라 탐색 상자 기준이 모호하지 않다. 백업은 6N77이다.
+질환은 류마티스 관절염(MONDO_0008383), 하위유형은 혈청형이 아니라 치료 단계로 정의했다. 승인된 JAK 억제제가 실제 적응증을 갖는 csDMARD 불충분 반응 중등도–중증 활동성 환자다. 타겟은 JAK1(억제)이다. TYK2보다 학습 데이터가 약 1.7배 많다(ChEMBL 고유 화합물 10,256개 대 5,920개). 안티타겟은 JAK2로, JAK1·JAK2 공통 화합물이 8,278개(JAK1 집합의 80.7%)다. TYK2를 안티타겟으로 쓰면 공통 화합물은 3,288개(실제로는 JAK1 집합 기준 32.1%)에 그친다. PDB 구조는 6N7A다. X-ray 1.33 Å, 변이 없음, JH1 키나아제 도메인(잔기 854–1154), 약물 크기 리간드 KEV 하나뿐이라 탐색 상자 기준이 모호하지 않다. 백업은 6N77이다.
 
 | 항목 | 근거 | 값/사실 |
 |---|---|---|
@@ -39,8 +40,11 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 |---|---|---|:---|
 | ADMET-AI 처리량 | CPU 5코어(다른 PC) | 10,000개 예측에 470.95초, 약 21.2개/초, 290만 개 추정 약 37.9시간 | 이 PC 실측 아님 |
 | GNINA 단일 리간드 | CPU 5코어(다른 PC) | 1개 리간드 2.67초 | 이 PC 실측 아님 |
+
 주의: 위 두 벤치마크는 이 PC가 아니라 다른 PC에서 측정한 값이다. 이 PC 실측과 섞어 쓰지 않는다.
+
 ![모델 비용 대비 성능](../experiment/figures/model_cost.png)
+
 근거: `experiment/run_environment.json`, `experiment/benchmark_admet_5core_metadata.json`, `docs/benchmark_admet_5core.md`, `experiment/benchmark_gnina_5core_metadata.json`, `docs/benchmark_gnina_5core.md`, `experiment/figures/model_cost.png`.
 
 ## 4. 라이브러리 전처리와 스크리닝
@@ -57,8 +61,11 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 | 대표 화합물 | 1,050,446 | 위 동일 |
 | 512 표본 Ro5 통과 | 453 | 검산용 |
 | 512 표본 골격 대표 | 449 | 검산용 |
+
 ![단계별 후보 수 변화](../experiment/figures/screening_funnel.png)
+
 ![물성 분포](../experiment/figures/property_distributions.png)
+
 근거: `experiment/inputs_manifest.csv`, `experiment/filtering_summary.csv`, `experiment/screening/counts.json`, `experiment/screening/audit.csv`, `experiment/screening/representatives.csv`, `experiment/screening_full/full_library_summary.json`.
 
 ## 5. 사용한 모델별 입력·출력·검증 분할·성능·역할
@@ -73,6 +80,7 @@ ESOL MLP를 교육용 기준 모델로 학습했다(Scaffold 분리, test MAE 0.
 | test MAE | 0.700 |
 | test R² | 0.846 |
 | logS > -4.0 통과 | 124 / 449 |
+
 근거: `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv`.
 
 ### 5.2 활성 모델 — 두 구조를 두 타겟에 모두 학습
@@ -100,7 +108,9 @@ GNN이 두 타겟 모두에서 앞섰지만 폭이 비용에 못 미친다. JAK1
 ### 5.3 활성 예측 대 실측
 
 JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 따라가지만 동일 선상에 있지는 않다.
+
 ![활성 모델 예측 대 실측](../experiment/figures/activity_parity.png)
+
 근거: `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png`.
 
 ### 5.4 선택성 점수와 후보 확정
@@ -117,7 +127,9 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 | 평균 선택성 | -0.17 |
 | 선택성 상관 (예측 vs 실측, 175개) | r = 0.505 |
 | 선택성 MAE | 0.343 |
+
 ![선택성 분포](../experiment/figures/selectivity_distribution.png)
+
 근거: `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/selectivity_shortlist.csv`, `experiment/figures/selectivity_distribution.png`.
 
 ## 6. ADMET 기준값 보정
@@ -138,6 +150,7 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 보정 후 후보 2,000개 중 경고 0개 277개, 경고 2개 이하 1,558개다. 실행은 ADMET-AI 1.4.0, 별도 `.venv-admet` 환경, 98개 열(예측 49 + 승인약물 백분위 49), 예측 76.5초다. hERG와 ClinTox는 후보 선별에 쓸 수 없다. 승인된 JAK 억제제가 후보만큼, 혹은 더 많이 걸리기 때문이다. 계열 특성이지 후보의 결함이 아니다.
 
 ![후보 대 승인 약물 ADMET 경고율](../experiment/figures/admet_flags.png)
+
 근거: `docs/admet_calibration.md`, `experiment/screening_full/admet_predictions.csv`, `experiment/screening_full/admet_summary.json`, `experiment/screening_full/approved_jak1_drugs.csv`, `experiment/screening_full/admet_reference/admet_summary.json`, `experiment/figures/admet_flags.png`.
 
 ## 7. 순위표 신뢰도 점검
@@ -152,8 +165,11 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 | 상위 500위 | 500 | 0.268 | 78.0% |
 | 후보 전체 | 2,000 | 0.268 | 81.0% |
 | 승인 JAK 억제제 15종 | 15 | 1.000 | 6.7% |
+
 ![학습 범위와의 거리](../experiment/figures/applicability_domain.png)
+
 ![라이브러리 예측 분포](../experiment/figures/model_applicability.png)
+
 근거: `experiment/screening_full/applicability_summary.json`, `experiment/figures/applicability_domain.png`, `experiment/figures/model_applicability.png`.
 
 ### 7.2 학습 화합물 혼입 — 11.8%는 이미 배운 것
@@ -167,6 +183,7 @@ ChEMBL 전체를 스크리닝했는데 학습 라벨도 거기서 나왔으니 �
 | 둘 중 하나라도 본 것 | 236 (11.8%) |
 | 상위 100위 중 | 20 |
 | 상위 10위 중 | 3 |
+
 근거: `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`(열 `in_training`).
 
 ### 7.3 절차 검증 — 절차는 끊김 없이 동작하나 일반화는 아님
@@ -182,7 +199,7 @@ ChEMBL 전체를 스크리닝했는데 학습 라벨도 거기서 나왔으니 �
 
 ### 7.4 구조 타당성 — 상위 100위의 14%가 키나아제 억제제로 보기 어려움
 
-6~10위를 차지한 다섯 개가 전부 같은 분자의 입체이성질체였다. 이황화 결합을 가진 고리형 뎁시펩타이드로 ATP 경쟁적 키나아제 억제제의 모습이 아니다. Morgan 지문은 기본적으로 입체화학을 무시하므로 다섯 이성질체가 같은 예측값을 받았다. 후보 2,000개 중 174개가 이렇게 다른 화합물과 예측값이 완전히 겹친다. 상한권에 몰려 있다. 모델이 학습 분포에서 먼 분자에 높은 점수를 주는 외삽 오류가 순위표 맨 위에서 나타나고 있다.
+6~10위를 차지한 다섯 개가 전부 같은 분자의 입체이성질체였다. 이황화 결합을 가진 고리형 뎁시펩타이드로 ATP 경쟁적 키나아제 억제제의 모습이 아니다. Morgan 지문은 기본적으로 입체화학을 무시하므로 다섯 이성질체가 같은 예측값을 받았다. 후보 2,000개 중 174개가 이렇게 다른 화합물과 예측값이 완전히 겹친다. 상위권에 몰려 있다. 모델이 학습 분포에서 먼 분자에 높은 점수를 주는 외삽 오류가 상위권에 몰림.
 
 근거: `experiment/screening_full/applicability_summary.json`.
 
@@ -198,6 +215,8 @@ ChEMBL 전체를 스크리닝했는데 학습 라벨도 거기서 나왔으니 �
 | 실측 활성 확인 | 40 | 40 | 양성 기준선 |
 | 이상한 구조 | 30 | 30 | 도킹이 걸러내야 할 것 |
 | 신규 후보 | 400 | 61 | 실제 제안 |
+
+**도킹은 479개 중 140개까지 진행됐고, 대조군 79개(승인 9·실측 40·이상 30)는 모두 끝났다.** 후보 400개 중 61개만 도킹된 상태라, 후보 쪽 분포는 아직 완성되지 않았다. 나머지 339개 후보의 점수는 현재 알 수 없으며, 돌지 않은 분자의 점수를 추정해 채우지 않았다. 대조군이 모두 끝난 상태이므로 아래 역할별 판정은 바뀌지 않는다.
 
 후보를 읽기 전에 재도킹 검증을 통과해야 한다. 결정 구조의 KEV를 떼어 같은 설정으로 다시 도킹해 1순위 포즈가 원래 자리로 돌아오는지 보는 것이고, 통과 조건은 RMSD ≤ 2.0 Å이다. 실패하면 후보 도킹을 읽지 않고 6N77로 재시도한다. 이 검증은 매 실행의 5단계에서 돌고 통과해야만 6단계로 넘어간다. 아래 결과는 그 관문을 통과한 실행에서 나온 것이다. 다만 검증 결과 파일 자체는 런타임과 함께 사라져 저장소에 없다 — 백업 대상에서 빠뜨린 내 실수이고, 다음 실행에서 남는다.
 
@@ -218,6 +237,8 @@ GNINA는 포즈마다 네 숫자를 내는데 서로 일치하지 않는다. 대
 
 ### 8.2 역할별 결과
 
+승인 약물이 0.95로 가장 높아 수용체 준비와 탐색 상자가 맞았음을 보인다. 음성 대조군은 0.35로 내려가 도킹이 실제로 거른다. 신규 후보는 0.63으로 **둘 사이에 있다.** 리간드 모델이 고른 후보가 음성 대조군보다는 낫지만 실측 활성 화합물에는 못 미친다는 뜻이고, 5장·7장에서 순위표를 가설로 다뤄야 한다고 한 결론과 같은 방향이다.
+
 ![역할별 CNNscore. 음성 대조군이 양성 대조군보다 0.57 낮다](../experiment/figures/docking_roles.png)
 
 | 역할 | n | 중앙값 | 상위 10% |
@@ -227,9 +248,9 @@ GNINA는 포즈마다 네 숫자를 내는데 서로 일치하지 않는다. 대
 | 이상한 구조 | 30 | **0.35** | 0.57 |
 | 신규 후보 | 61 | 0.63 | 0.90 |
 
-승인 약물이 0.95로 가장 높아 수용체 준비와 탐색 상자가 맞았음을 보인다. 음성 대조군은 0.35로 내려가 도킹이 실제로 거른다. 신규 후보는 0.63으로 **둘 사이에 있다.** 리간드 모델이 고른 후보가 음성 대조군보다는 낫지만 실측 활성 화합물에는 못 미친다는 뜻이고, 5장·7장에서 순위표를 가설로 다뤄야 한다고 한 결론과 같은 방향이다.
+도킹이 실제로 거른다. 신규 후보 61개의 중앙값 0.63은 승인 약물 0.95와 음성 대조군 0.35 사이에 있다. 리간드 모델이 고른 후보가 음성 대조군보다는 낫지만 실측 활성 화합물에는 못 미친다는 뜻이고, 5장·7장에서 순위표를 가설로 다뤄야 한다고 한 결론과 같은 방향이다.
 
-도킹은 전체 479개 중 140개까지 진행했다. 대조군 79개는 모두 끝났으므로 위 판정은 바뀌지 않는다. 남은 후보 339개는 후보 쪽 분포를 더 촘촘하게 만들 뿐이다.
+도킹이 끝난 대조군만으로 판단해도, 도킹은 대조군을 가르지만 후보 61개의 점수만으로는 아직 전체 400개 후보의 순위표를 다시 쓰기 어렵다. 남은 339개가 도킹되면 후보 쪽 분포와 중앙값이 바뀔 수 있다.
 
 근거: `docs/receptor_preparation.md`, `experiment/receptor/6N7A_B_preparation.json`, `experiment/receptor/6N7A_B_receptor.pdb`, `experiment/receptor/6N7A_B_KEV_reference.sdf`, `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json`, `experiment/docking/docking_scores_partial.csv`, `experiment/docking/docking_partial_summary.json`, `experiment/docking/score_comparison.json`, `experiment/figures/docking_roles.png`.
 
@@ -241,7 +262,7 @@ GNINA는 포즈마다 네 숫자를 내는데 서로 일치하지 않는다. 대
 2. **모델 적용 범위 밖 1,620개(81%)** — 학습 화합물과의 최근접 Tanimoto 중앙값 0.268, 0.40 미만. 예측이 아니라 외삽이다.
 3. **상위 100위의 구조 이상 14개** — 키나아제 억제제로 보기 어려운 구조다.
 
-상위권 구조가 모두 믿을 만한 것은 아니다. 6~10위는 같은 분자의 입체이성질체 다섯 개다. 따라서 최종 후보를 "치료제"로 설명하지 않는다. 결합할 것으로 예측된 화합물이고, 도킹이 그 가설을 검증하는 단계다. 도킹 결과가 나오기 전까지는 구조 단위로 순위를 확정하지 않는다.
+ 상위권 구조가 모두 믿을 만한 것은 아니다. 6~10위는 같은 분자의 입체이성질체 다섯 개다. 따라서 최종 후보를 "치료제"로 설명하지 않는다. 결합할 것으로 예측된 화합물이고, 도킹이 그 가설을 검증하는 단계다. 도킹 결과가 나오기 전까지는 구조 단위로 순위를 확정하지 않는다.
 
 순위표 윗줄만 그리면 같은 계열의 유사체가 늘어선다. 고리 뼈대(원자 종류와 결합 차수를 지운 generic framework)가 서로 다른 것만 골라 상위 화합물을 그렸다. 8개 중 6개는 ATP 경쟁적 키나아제 억제제의 모습이지만, 순위 6위는 이황화 결합을 가진 고리형 뎁시펩타이드로 그 범주가 아니다. 그림 자체가 순위표를 가설로 다뤄야 하는 이유를 보여준다.
 
@@ -261,14 +282,14 @@ GNINA는 포즈마다 네 숫자를 내는데 서로 일치하지 않는다. 대
 
 다른 한계도 있다. ADMET 참조 집단이 DrugBank 승인 약물 전체라 적응증과 투여 경로가 제각각이다. JAK 억제제만으로 좁히면 기준이 또 달라질 수 있다. 90백분위는 "승인 약물 대부분보다 나쁘면 들여다볼 만하다" 정도이지 규제 기준이 아니다.
 
-도킹은 아직 실행되지 않았다. Colab에서 `notebooks/gnina_docking_colab.ipynb`를 T4 GPU로 실행해야 다음 단계가 열린다. 재도킹 검증이 통과하면 479개를 도킹하고 역할별로 비교한다. 실패하면 6N77로 재시도한다.
+**도킹은 479개 중 140개까지 진행됐고 대조군 79개는 모두 끝났다.** 8장의 판정은 대조군만으로 나오므로 바뀌지 않지만, 후보는 400개 중 61개만 돌았다. 남은 339개를 마저 돌려야 9장의 최종 후보를 도킹 점수로 재정렬할 수 있다. 현재 순위는 리간드 기반 예측만으로 매긴 것이고, 도킹이 그 순위를 바꿀 수 있다는 것이 8장에서 후보 중앙값(0.63)이 실측 활성(0.93)에 못 미친 결과가 말하는 바다.
 
 선택지로 REINVENT4를 통한 화학 공간 확장이 남아 있다. 소스는 준비되어 있으나 CPU 비용이 미검증 상태다. 사용 여부는 결정되지 않았다.
 
-근거: `docs/admet_calibration.md`, `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`, `docs/progress.md`, `docs/environment_setup.md`, `notebooks/gnina_docking_colab.ipynb`, `experiment/benchmark_admet_5core_metadata.json`, `experiment/benchmark_gnina_5core_metadata.json`.
+근거: `docs/admet_calibration.md`, `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`, `docs/progress.md`, `docs/environment_setup.md`, `notebooks/docking_colab.ipynb`, `experiment/benchmark_admet_5core_metadata.json`, `experiment/benchmark_gnina_5core_metadata.json`.
 
 ---
 
 *이 PC 실측: CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음.*
 *벤치마크 두 건(ADMET-AI 5코어, GNINA 단일 리간드)은 다른 PC에서 측정한 값이다.*
-*도킹 관련 항목은 실행 중이다 — 결과를 만들어 쓰지 않았다.*
+*도킹 관련 항목은 실행 중이다 — 결과를 만들어 쓰지 않았다. 도킹은 479개 중 140개 진행, 대조군 79개 완료, 후보 61개 완료.*
