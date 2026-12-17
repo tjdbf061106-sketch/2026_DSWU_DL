@@ -1,0 +1,104 @@
+{
+  "docked": 140,
+  "counts": {
+    "positive_approved": 9,
+    "positive_known": 40,
+    "negative_implausible": 30,
+    "candidate": 61
+  },
+  "scores": {
+    "CNNscore": {
+      "higher_is_stronger": true,
+      "auc_known_vs_implausible": 0.92,
+      "correlation_with_heavy_atoms": -0.4882,
+      "by_role": {
+        "positive_approved": {
+          "n": 9,
+          "median": 0.935
+        },
+        "positive_known": {
+          "n": 40,
+          "median": 0.9
+        },
+        "negative_implausible": {
+          "n": 30,
+          "median": 0.262
+        },
+        "candidate": {
+          "n": 61,
+          "median": 0.626
+        }
+      }
+    },
+    "CNN_VS": {
+      "higher_is_stronger": true,
+      "auc_known_vs_implausible": 0.9208,
+      "correlation_with_heavy_atoms": -0.4105,
+      "by_role": {
+        "positive_approved": {
+          "n": 9,
+          "median": 7.111
+        },
+        "positive_known": {
+          "n": 40,
+          "median": 6.933
+        },
+        "negative_implausible": {
+          "n": 30,
+          "median": 1.684
+        },
+        "candidate": {
+          "n": 61,
+          "median": 4.703
+        }
+      }
+    },
+    "CNNaffinity": {
+      "higher_is_stronger": true,
+      "auc_known_vs_implausible": 0.6667,
+      "correlation_with_heavy_atoms": 0.2471,
+      "by_role": {
+        "positive_approved": {
+          "n": 9,
+          "median": 7.4
+        },
+        "positive_known": {
+          "n": 40,
+          "median": 7.623
+        },
+        "negative_implausible": {
+          "n": 30,
+          "median": 7.226
+        },
+        "candidate": {
+          "n": 61,
+          "median": 7.558
+        }
+      }
+    },
+    "minimizedAffinity": {
+      "higher_is_stronger": false,
+      "auc_known_vs_implausible": 0.6258,
+      "correlation_with_heavy_atoms": -0.0272,
+      "by_role": {
+        "positive_approved": {
+          "n": 9,
+          "median": -8.799
+        },
+        "positive_known": {
+          "n": 40,
+          "median": -8.776
+        },
+        "negative_implausible": {
+          "n": 30,
+          "median": -7.462
+        },
+        "candidate": {
+          "n": 61,
+          "median": -9.057
+        }
+      }
+    }
+  },
+  "best_separating_score": "CNN_VS"
+}

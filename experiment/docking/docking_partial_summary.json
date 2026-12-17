@@ -1,0 +1,49 @@
+{
+  "read_at_utc": "2026-12-17T00:11:27+00:00",
+  "poses_files": [
+    "experiment/docking/chunk000_poses.sdf",
+    "experiment/docking/chunk001_poses.sdf",
+    "experiment/docking/chunk002_poses.sdf",
+    "experiment/docking/chunk003_poses.sdf",
+    "experiment/docking/chunk004_poses.sdf",
+    "experiment/docking/chunk005_poses.sdf",
+    "experiment/docking/chunk006_poses.sdf"
+  ],
+  "complete": false,
+  "ligands_docked": 140,
+  "ligands_planned": 479,
+  "poses_read": 1256,
+  "score": "CNNscore",
+  "by_role": {
+    "positive_approved": {
+      "docked": 9,
+      "planned": 9,
+      "median": 0.95,
+      "p90": 0.972,
+      "max": 0.977
+    },
+    "positive_known": {
+      "docked": 40,
+      "planned": 40,
+      "median": 0.925,
+      "p90": 0.983,
+      "max": 0.993
+    },
+    "negative_implausible": {
+      "docked": 30,
+      "planned": 30,
+      "median": 0.352,
+      "p90": 0.569,
+      "max": 0.968
+    },
+    "candidate": {
+      "docked": 61,
+      "planned": 400,
+      "median": 0.626,
+      "p90": 0.899,
+      "max": 0.95
+    }
+  },
+  "controls_complete": true,
+  "note": "Read the four roles against each other. If the implausible controls score like the approved drugs, docking did not filter and the shortlist rests on the ligand model alone."
+}

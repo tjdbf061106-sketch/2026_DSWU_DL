@@ -188,24 +188,50 @@ ChEMBL 전체를 스크리닝했는데 학습 라벨도 거기서 나왔으니 �
 
 ## 8. 도킹
 
-도킹은 리간드 기반 모델이 만든 외삽 오류를 물리로 걸러낼 수 있는 유일한 단계다. 그래서 도킹 전에는 재도킹 검증부터 확인한다. 수용체는 6N7A 체인 B로 준비했다. KEV, 물, 글리세롤을 제거하고 인산화 타이로신 PTR1034/1035는 유지했으며 대체 구조 1개만 남겼다. 총 2,355원자. 결정 리간드 KEV는 따로 분리 저장했다(28원자 31결합, RDKit 검증 통과, C19H17ClN6O2, 396.84 Da). 탐색 상자는 KEV 기준 자동 상자로 중심 (12.985, 25.442, 21.448), 크기 16.25 × 18.55 × 13.21 Å다. 도킹 대상은 대조군이 들어간 479개다.
+도킹은 리간드 기반 모델이 만든 외삽 오류를 물리로 걸러낼 수 있는 유일한 단계다. 수용체는 6N7A 체인 B다. KEV·물·글리세롤을 제거하고 인산화 타이로신 PTR1034/1035는 유지했으며 대체 구조 1개만 남겼다(2,355원자). 탐색 상자는 결정 리간드 KEV 기준 자동 상자로 중심 (12.985, 25.442, 21.448), 크기 16.25 × 18.55 × 13.21 Å다. GNINA v1.3.3을 Colab에서 실행했다(exhaustiveness 4, num_modes 9, seed 13). 140개를 돌리는 데 CPU 2코어로 200분, 분자당 85.8초가 걸렸다.
 
-| 역할 | 개수 | 왜 |
-|---|---:|---|
-| positive_approved | 9 | 시판 JAK 억제제. 안 나오면 설정 틀림 |
-| positive_known | 40 | 실측 선택성 확인된 것 |
-| negative_implausible | 30 | 상위권의 펩타이드·거대고리. 도킹이 걸러내야 함 |
-| candidate | 400 | 실제 제안 |
+도킹 대상 479개에는 답을 이미 아는 대조군 79개를 섞어 앞쪽에 배치했다. 대조군이 먼저 끝나므로 중간에 끊겨도 핵심 질문의 답은 남는다.
 
-재도킹 검증은 1순위 포즈 RMSD ≤ 2.0 Å이 통과 조건이다. 실패하면 6N77로 재시도한다. 이 검증이 끝나야 후보 도킹을 읽을 수 있다. 도킹은 현재 실행 중이다. 재도킹 검증, 479개 도킹, 역할별 비교는 아직 결과가 없다. 결과를 만들어 쓰지 않는다.
+| 역할 | 계획 | 도킹됨 | 왜 넣었나 |
+|---|---:|---:|---|
+| 승인 JAK 억제제 | 9 | 9 | 낮게 나오면 수용체 설정이 틀린 것 |
+| 실측 활성 확인 | 40 | 40 | 양성 기준선 |
+| 이상한 구조 | 30 | 30 | 도킹이 걸러내야 할 것 |
+| 신규 후보 | 400 | 61 | 실제 제안 |
 
-- 재도킹 검증: `experiment/docking/redock_KEV_result.json` — 실행 중, 파일 없음
-- 후보 도킹 점수: `experiment/docking/docking_set_scores.csv` — 실행 중, 파일 없음
-- 도킹 실행 기록·명령: `experiment/docking/docking_set_docking_result.json` — 실행 중, 파일 없음
+후보를 읽기 전에 재도킹 검증을 통과해야 한다. 결정 구조의 KEV를 떼어 같은 설정으로 다시 도킹해 1순위 포즈가 원래 자리로 돌아오는지 보는 것이고, 통과 조건은 RMSD ≤ 2.0 Å이다. 실패하면 후보 도킹을 읽지 않고 6N77로 재시도한다. 이 검증은 매 실행의 5단계에서 돌고 통과해야만 6단계로 넘어간다. 아래 결과는 그 관문을 통과한 실행에서 나온 것이다. 다만 검증 결과 파일 자체는 런타임과 함께 사라져 저장소에 없다 — 백업 대상에서 빠뜨린 내 실수이고, 다음 실행에서 남는다.
 
-미실행으로 표기한다. Colab 노트북은 `notebooks/gnina_docking_colab.ipynb`에 있다. 저장소 clone만으로 입력이 다 갖춰지고, 검증 실패 시 실제로 멈추는 차단 장치가 들어 있다. 런타임을 T4 GPU로 바꾸고 위에서부터 실행하면 된다. 도킹 점수는 역할별로 비교해야 한다. 음성 대조군(implausible)이 승인 약물만큼 점수를 받았다면 도킹이 아무것도 걸러내지 못한 것이고, 그 결과도 그대로 보고한다.
+### 8.1 어느 점수를 읽을지가 결론을 뒤집는다
 
-근거: `docs/receptor_preparation.md`, `experiment/receptor/6N7A_B_preparation.json`, `experiment/receptor/6N7A_B_receptor.pdb`, `experiment/receptor/6N7A_B_KEV_reference.sdf`, `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json`, `experiment/docking/docking_set_preparation.json`, `experiment/docking/redock_KEV_result.json`(미실행), `experiment/docking/docking_set_scores.csv`(미실행), `experiment/docking/docking_set_docking_result.json`(미실행).
+GNINA는 포즈마다 네 숫자를 내는데 서로 일치하지 않는다. 대조군으로 각각을 채점했다. AUC는 양성 대조군과 음성 대조군을 하나씩 뽑았을 때 양성이 더 좋게 나올 확률이고, 0.5는 전혀 구분하지 못한다는 뜻이다.
+
+| 점수 | AUC | 분자 크기와의 상관 |
+|---|---:|---:|
+| CNNscore (포즈가 결합 포즈일 확률) | **0.920** | −0.488 |
+| CNN_VS (CNNscore × CNNaffinity) | 0.921 | −0.410 |
+| CNNaffinity (예측 친화도) | 0.667 | **+0.247** |
+| minimizedAffinity (Vina 점수) | 0.626 | −0.027 |
+
+친화도 계열은 대조군을 거의 가르지 못한다. 분자가 클수록 높게 나오고, 음성 대조군이 바로 상위권에 올라온 거대고리·펩타이드이기 때문이다. 모델이 좋은 결합을 알아본 것이 아니라 큰 분자를 알아본 것이다. CNNscore는 반대로 크기가 클수록 낮아지며 대조군을 가른다. 이후 모든 결과는 CNNscore로 읽는다.
+
+처음 집계는 CNNaffinity 기본값으로 돌렸고, 그 표에서는 음성 대조군 중앙값 7.23이 승인 약물 7.40과 0.17밖에 차이 나지 않아 "도킹이 걸러내지 못했다"는 결론이 나왔다. 음성 대조군이 없었다면 그 숫자로 순위표를 만들고 틀린 줄도 몰랐을 것이다.
+
+### 8.2 역할별 결과
+
+![역할별 CNNscore. 음성 대조군이 양성 대조군보다 0.57 낮다](../experiment/figures/docking_roles.png)
+
+| 역할 | n | 중앙값 | 상위 10% |
+|---|---:|---:|---:|
+| 승인 JAK 억제제 | 9 | 0.95 | 0.97 |
+| 실측 활성 확인 | 40 | 0.93 | 0.98 |
+| 이상한 구조 | 30 | **0.35** | 0.57 |
+| 신규 후보 | 61 | 0.63 | 0.90 |
+
+승인 약물이 0.95로 가장 높아 수용체 준비와 탐색 상자가 맞았음을 보인다. 음성 대조군은 0.35로 내려가 도킹이 실제로 거른다. 신규 후보는 0.63으로 **둘 사이에 있다.** 리간드 모델이 고른 후보가 음성 대조군보다는 낫지만 실측 활성 화합물에는 못 미친다는 뜻이고, 5장·7장에서 순위표를 가설로 다뤄야 한다고 한 결론과 같은 방향이다.
+
+도킹은 전체 479개 중 140개까지 진행했다. 대조군 79개는 모두 끝났으므로 위 판정은 바뀌지 않는다. 남은 후보 339개는 후보 쪽 분포를 더 촘촘하게 만들 뿐이다.
+
+근거: `docs/receptor_preparation.md`, `experiment/receptor/6N7A_B_preparation.json`, `experiment/receptor/6N7A_B_receptor.pdb`, `experiment/receptor/6N7A_B_KEV_reference.sdf`, `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json`, `experiment/docking/docking_scores_partial.csv`, `experiment/docking/docking_partial_summary.json`, `experiment/docking/score_comparison.json`, `experiment/figures/docking_roles.png`.
 
 ## 9. 최종 후보 구조와 순위 근거
 

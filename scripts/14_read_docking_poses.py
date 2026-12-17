@@ -19,11 +19,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 from rdkit import Chem, RDLogger
+
+# Windows 콘솔은 cp949 로 열립니다. 한국어는 통과하지만 em dash 같은 기호에서
+# UnicodeEncodeError 로 죽습니다. 결과 파일을 모두 쓴 뒤 마지막 한 줄을 찍다가
+# 죽으면, 성공한 실행이 실패한 것처럼 보입니다.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 RDLogger.DisableLog("rdApp.*")
 REPO = Path(__file__).resolve().parent.parent
@@ -64,8 +72,15 @@ def main() -> None:
                         default="experiment/docking/docking_set.csv")
     parser.add_argument("--output-dir", type=Path,
                         default=Path("experiment/docking"))
-    parser.add_argument("--score", default="CNNaffinity",
-                        help="higher is a stronger predicted bind")
+    # CNNaffinity 가 기본값이었습니다. 음성 대조군과 양성 대조군을 거의
+    # 가르지 못하고(AUC 0.667), 분자가 클수록 높아집니다(r = +0.25). 음성
+    # 대조군에 거대고리가 많아 바로 그 편향에 걸립니다. CNNscore 는 포즈가
+    # 결합 포즈일 확률이고 AUC 0.920 입니다.
+    # scripts/20_compare_docking_scores.py 가 네 점수를 다 비교합니다.
+    parser.add_argument("--score", default="CNNscore",
+                        help="higher is a stronger predicted bind; "
+                             "CNNscore separates the controls, CNNaffinity "
+                             "does not (see 20_compare_docking_scores.py)")
     args = parser.parse_args()
 
     found = [REPO / p for p in args.poses if (REPO / p).exists()]

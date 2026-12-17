@@ -1,0 +1,44 @@
+{
+  "mode": "candidate_docking",
+  "receptor": {
+    "path": "experiment/receptor/6N7A_B_receptor.pdb",
+    "sha256": "6bc7997190449bbed448fccd1683ca341b9879ce1e3857be0b60570ecdc38a90"
+  },
+  "autobox_reference": {
+    "path": "experiment/receptor/6N7A_B_KEV_reference.sdf"
+  },
+  "ligands": {
+    "path": "experiment/docking/chunk006.sdf",
+    "sha256": "5787589f925cdbd1279baf2c4865c100050cecac882cb9799454dd8902e3d264"
+  },
+  "run": {
+    "command": "/content/gnina --no_gpu -r /content/2026_DSWU_DL/experiment/receptor/6N7A_B_receptor.pdb -l /content/2026_DSWU_DL/experiment/docking/chunk006.sdf --autobox_ligand /content/2026_DSWU_DL/experiment/receptor/6N7A_B_KEV_reference.sdf --autobox_add 4.0 --cpu 2 --exhaustiveness 4 --num_modes 9 --seed 13 --out /content/2026_DSWU_DL/experiment/docking/chunk006_poses.sdf",
+    "returncode": 0,
+    "seconds": 1678.34,
+    "settings": {
+      "cpu": 2,
+      "exhaustiveness": 4,
+      "num_modes": 9,
+      "seed": 13,
+      "autobox_add": 4.0,
+      "gpu_requested": false,
+      "gpu_used": false,
+      "extra": []
+    },
+    "warning": null
+  },
+  "counts": {
+    "poses_returned": 180,
+    "molecules_scored": 20
+  },
+  "scores_csv": "experiment/docking/chunk006_scores.csv",
+  "poses_sdf": "experiment/docking/chunk006_poses.sdf",
+  "note": "CNNaffinity is GNINA's predicted binding affinity (higher is stronger); it is a model estimate, not a measurement.",
+  "docked_at_utc": "2026-12-16T14:33:43+00:00",
+  "environment": {
+    "mode": "binary",
+    "binary": "/content/gnina",
+    "gpu": false,
+    "gnina_version": "gnina v1.3.3 master:6fe1ce2   Built Jun 30 2026."
+  }
+}

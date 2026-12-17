@@ -659,7 +659,10 @@ def figure_docking_roles() -> Path:
     import pandas as pd
 
     frame = pd.read_csv(REPO / "experiment/docking/docking_scores_partial.csv")
-    score = "CNNaffinity"
+    # CNNaffinity 가 아니라 CNNscore 입니다. 친화도 쪽은 대조군을 가르지
+    # 못하고(AUC 0.667) 분자 크기를 따라가, 음성 대조군의 거대고리가 승인
+    # 약물만큼 점수를 받습니다. 20_compare_docking_scores.py 참고.
+    score = "CNNscore"
 
     roles = [
         ("positive_approved", "승인된\nJAK 억제제", BLUE),
@@ -702,7 +705,7 @@ def figure_docking_roles() -> Path:
     ax.set_xticks(range(len(present)))
     ax.set_xticklabels([label for _, label, _ in present], fontsize=9.5)
     ax.set_xlim(-0.6, len(present) - 0.4)
-    ax.set_ylabel(f"GNINA {score} (높을수록 결합 예측이 강함)")
+    ax.set_ylabel(f"GNINA {score} — 포즈가 결합 포즈일 확률")
 
     gap = None
     if "positive_known" in medians and "negative_implausible" in medians:

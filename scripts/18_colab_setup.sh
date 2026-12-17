@@ -96,6 +96,15 @@ python3 -u -I scripts/06_dock_gnina.py --validate \
 echo
 STEP="도킹"
 echo "=== 6/6  도킹 ==="
+# 재도킹 검증 결과는 런타임이 죽으면 같이 사라집니다. 묶음만 백업하고
+# 이것을 빼두어서, 어제 통과한 검증의 기록이 남지 않았습니다.
+if [ -n "${BACKUP:-}" ] && [ -f experiment/docking/redock_KEV_result.json ]; then
+  mkdir -p "$BACKUP"
+  cp experiment/docking/redock_KEV_result.json "$BACKUP/"
+  cp experiment/docking/redock_KEV_poses.sdf "$BACKUP/" 2>/dev/null || true
+  echo "  재도킹 검증 결과도 백업했습니다"
+fi
+
 python3 -u -I scripts/17_dock_in_chunks.py \
   --gnina-binary "$GNINA" $GPU_FLAG \
   --cpu "$CPUS" --exhaustiveness "$EXHAUSTIVENESS" \
