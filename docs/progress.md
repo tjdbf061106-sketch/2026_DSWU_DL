@@ -85,59 +85,71 @@
 - [x] **구조 타당성** — 상위 100위의 14%가 키나아제 억제제로 보기 어려움
       (전체 4.8%, 승인 약물 6.7%). 외삽 오류가 상위권에 몰림
 
-## 5단계 · 도킹·병렬 (PDF 장 15–20) — ⚠️ 준비 완료, Colab 실행 대기
+## 5단계 · 도킹·병렬 (PDF 장 15–20) — ⚠️ 대조군 완료, 후보 진행 중
 
-**Docker 없이 가는 경로를 잡았습니다.** GNINA v1.3.3이 릴리스 바이너리
-(`gnina.cuda12.8.static`)를 제공해서, Colab GPU에서 바로 실행됩니다.
+**Docker 없이 갑니다.** GNINA v1.3.3이 릴리스 바이너리
+(`gnina.cuda12.8.static`)를 제공해서 Colab에서 바로 실행됩니다.
 
 - [x] 수용체 준비 — 6N7A 체인 B, 2,355원자
       (KEV·물·글리세롤 제거, 인산화 타이로신 PTR1034/1035 유지, 대체 구조 1개만)
-- [x] 결정 구조 KEV 분리 저장 — 28원자 31결합, RDKit 검증 통과 (C19H17ClN6O2, 396.84 Da)
-- [x] 도킹 상자 좌표 확정 — 중심 (12.985, 25.442, 21.448), 크기 16.25×18.55×13.21
-- [x] 재도킹 검증용 KEV 3D 재생성 (SMILES → ETKDGv3, seed 13)
-- [x] 도킹 실행 스크립트 `06_dock_gnina.py` — 검증 모드 + 후보 모드
-- [x] **같은 스크립트가 Docker와 바이너리 양쪽 지원** (`--gnina-binary`, `--gpu`)
-      — 로컬과 Colab이 동일한 도킹 파라미터를 쓰므로 결과 비교 가능
+- [x] 결정 구조 KEV 분리 저장 — 28원자 31결합 (C19H17ClN6O2, 396.84 Da)
+- [x] 도킹 상자 — 중심 (12.985, 25.442, 21.448), 크기 16.25×18.55×13.21
 - [x] **대조군이 들어간 도킹 대상 479개** (`12_build_docking_set.py`)
 
-      | 역할 | 개수 | 왜 |
-      |---|---:|---|
-      | `positive_approved` | 9 | 시판 JAK 억제제. 안 나오면 설정이 틀린 것 |
-      | `positive_known` | 40 | 실측 선택성 확인된 것 |
-      | `negative_implausible` | 30 | 상위권의 펩타이드·거대고리. **도킹이 걸러내야 함** |
-      | `candidate` | 400 | 실제 제안 |
+      | 역할 | 개수 | 도킹됨 | 왜 |
+      |---|---:|---:|---|
+      | `positive_approved` | 9 | 9 | 시판 JAK 억제제. 안 나오면 설정이 틀린 것 |
+      | `positive_known` | 40 | 40 | 실측 선택성 확인된 것 |
+      | `negative_implausible` | 30 | 30 | 상위권의 펩타이드·거대고리. 도킹이 걸러내야 함 |
+      | `candidate` | 400 | 61 | 실제 제안 |
 
-- [x] **Colab 노트북** `notebooks/gnina_docking_colab.ipynb`
-      — 저장소 clone만으로 입력이 다 갖춰짐, 검증 실패 시 실제로 멈추는 차단 장치 포함
-- [ ] **재도킹 검증 실행** — 1순위 포즈 RMSD ≤ 2.0 Å (실패 시 6N77로 교체)
-- [ ] 479개 도킹 — CNNaffinity·CNNscore·minimizedAffinity 분리 기록
-- [ ] **역할별 비교** — 이상한 구조가 승인 약물만큼 점수를 받으면 도킹이
-      아무것도 걸러내지 못한 것이고, 그 결과도 그대로 보고
-- [ ] 병렬화 실습 — worker별 파일 분리 → ID로 합치기 → 입력 ID = 성공 + 실패 검증
+      대조군을 앞쪽에 배치했습니다. 중간에 끊겨도 핵심 질문의 답은 남습니다.
 
-## 6단계 · 스킬·보고서 (PDF 장 21–29) — ⚠️ 뼈대만 있음
+- [x] **재도킹 검증 통과** — 통과하지 못하면 도킹이 시작되지 않으므로,
+      140개가 도킹됐다는 사실 자체가 통과의 증거입니다.
+      RMSD 0.316 Å(기준 2.0 Å)은 그 전 실행의 **화면 출력에서 본 값이고
+      저장소에 파일이 없습니다.** 백업 대상에서 빠뜨린 실수이고
+      `18_colab_setup.sh`가 이제 드라이브에 남깁니다. 다음 실행에서 복구됩니다.
+- [x] **140개 도킹 완료** — CPU 2코어, exhaustiveness 4, 분자당 85.8초
+- [x] **끊겨도 이어지는 구조** (`17_dock_in_chunks.py`)
+      20개 묶음마다 구글 드라이브에 저장. 묶음마다 리간드 이름표를 남겨,
+      후보 수를 바꿔 경계가 밀려도 엉뚱한 묶음을 건너뛰지 않습니다.
+- [x] **GPU 실사용 확인 스크립트** (`21_check_gpu.py`)
+      한 분자를 GPU와 CPU로 각각 돌려 시간을 비교합니다. 1.25배 미만이면
+      도킹을 시작하지 않습니다. GPU를 쓴다고 해놓고 CPU로 두 시간 돈 적이
+      있어서, 신호를 읽지 않고 재는 쪽으로 바꿨습니다.
+- [x] **어느 점수를 읽을지 확정** (`20_compare_docking_scores.py`)
 
-- [x] `skill/SKILL.md`, `skill/screening-report/SKILL.md` 초안 존재
-- [x] `.opencode/skills/` 등록본 존재
-- [ ] **SKILL.md의 깨진 참조 4개 수정** (2026-12-16 확인) — 이대로면 Solar Pro4가
-      없는 파일을 찾다가 재현에 실패한다. 5단계 산출물 확정 후 한 번에 고칠 것:
-      | 참조 경로 | 실제 |
-      |---|---|
-      | `experiment/run_metadata.json` | `experiment/run_environment.json` |
-      | `experiment/screening_results.csv` | 없음 — `screening/`·`screening_full/` 로 대체 |
-      | `experiment/candidate_ranking.csv` | 없음 — `screening_full/selectivity_shortlist.csv` 예정 |
-      | `target_selection_audit/results/chembl_activity_count_audit.csv` | `experiment/chembl_activity_count_audit.csv` |
-- [ ] 실제 결과에 맞게 SKILL.md 갱신 (검산 규칙·중단 조건)
-- [x] **matplotlib 그림 8개 완성** (`08_make_figures.py`, 전부 저장소 결과 파일을 읽어 그림)
+      | 점수 | AUC | 크기 상관 |
+      |---|---:|---:|
+      | **CNNscore** | **0.920** | −0.488 |
+      | CNN_VS | 0.921 | −0.410 |
+      | CNNaffinity | 0.667 | **+0.247** |
+      | minimizedAffinity | 0.626 | −0.027 |
+
+      CNNaffinity가 기본값이었는데 대조군을 거의 가르지 못합니다. 분자가
+      클수록 높아지고, 음성 대조군이 바로 그 거대고리입니다. 그대로 갔으면
+      "도킹이 아무것도 못 걸렀다"고 쓸 뻔했습니다. CNNscore로 바꿨습니다.
+
+- [x] **역할별 비교 완료** — 승인 0.95 / 실측 0.93 / 이상한 구조 0.35 / 후보 0.63
+      도킹이 실제로 거릅니다. 후보는 둘 사이에 있습니다.
+- [ ] 남은 후보 339개 도킹 (CPU 약 8시간, GPU면 2~3시간)
+- [ ] 도킹 점수로 최종 후보 재정렬 (400개가 다 끝나야 의미 있음)
+
+## 6단계 · 스킬·보고서 (PDF 장 21–29) — ⚠️ 보고서 18쪽 완성, 재검증 대기
+
+- [x] `skill/SKILL.md`, `skill/screening-report/SKILL.md`, `.opencode/skills/` 등록본
+- [x] **깨진 참조 전부 수정** — `13_check_skill_references.py` 기준 143개 정상, 깨짐 0
+- [x] 실제 결과에 맞게 SKILL 갱신 — 끊긴 도킹을 읽는 법, `selected_model`을
+      "스크리닝이 쓴 모델"로 오해하지 말라는 경고 포함
+- [x] **matplotlib 그림 10개** (`08_make_figures.py`, 전부 저장소 결과 파일을 읽음)
       `activity_parity` · `model_cost` · `screening_funnel` · `property_distributions`
       · `model_applicability` · `selectivity_distribution` · `admet_flags`
-      · `applicability_domain`
-- [ ] 도킹 결과 그림 — 역할별 점수 비교 (Colab 결과 대기)
-- [ ] 최종 후보 구조 그림
-- [ ] OpenCode 설치
-- [ ] Upstage Solar Pro 4 API 키 발급 (**사용자가 직접**)
-- [ ] Solar Pro 4로 보고서 생성 → `report/final_report.docx`
-- [ ] 11pt · 20페이지 이하 검증
+      · `applicability_domain` · `docking_roles` · `top_candidates`
+- [x] OpenCode 1.19.6 설치, BAZE 게이트웨이로 Solar Pro 4 연결
+- [x] Solar Pro 4로 보고서 생성 → `report/final_report.docx`
+- [x] **11pt · 20쪽 이하 검증** — Word COM으로 실측, 현재 18쪽
+- [ ] 갱신된 Skill로 Solar Pro 4 재실행 (도킹 결과가 들어간 뒤 한 번 더)
 - [ ] 새 폴더에 clone 후 재생성 테스트
 
 ## 선택 · 화학 공간 확장
@@ -150,21 +162,17 @@
 
 | 항목 | 이유 |
 |---|---|
-| Upstage Solar Pro 4 API 키 | 계정 발급은 대리 불가 |
+| ~~Upstage Solar Pro 4 API 키~~ | 발급 완료 (BAZE 게이트웨이) |
+| 제출 후 BAZE 키 교체 | 대화에 평문으로 노출됨 |
 
-~~Docker Desktop 설치~~ — GNINA 릴리스 바이너리를 Colab GPU에서 돌리는 쪽으로
+~~Docker Desktop 설치~~ — GNINA 릴리스 바이너리를 Colab에서 돌리는 쪽으로
 바꿔서 필요 없어졌습니다.
 
 ## 다음 한 걸음
 
-**Colab에서 `notebooks/gnina_docking_colab.ipynb` 실행.**
+**남은 후보 339개 도킹.** `notebooks/docking_colab.ipynb`에서 2번 → 3번 셀.
+끝난 묶음 7개는 건너뜁니다. GPU 한도가 풀렸으면 `REQUIRE_GPU = 1`로 두면
+실제로 GPU를 쓰는지 재고 나서 시작합니다.
 
-런타임을 T4 GPU로 바꾸고 위에서부터 실행하면 됩니다. 저장소를 clone하므로
-업로드할 파일은 없습니다. 재도킹 검증을 통과하지 못하면 노트북이 거기서
-멈춥니다 — 그 상태의 도킹 결과는 읽을 수 없기 때문입니다.
-
-끝나면 결과 zip을 `experiment/docking/` 에 풀고 커밋하면 그림 스크립트가
-그 숫자를 읽습니다.
-
-그 다음이 6단계(스킬·보고서)이고, 거기서 사용자가 직접 해야 할 것은
-Solar Pro 4 API 키뿐입니다.
+그다음은 도킹 점수로 9장을 다시 쓰는 것과, 갱신된 Skill로 Solar Pro 4를
+한 번 더 돌려 재현성을 보이는 것입니다.
