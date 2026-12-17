@@ -74,6 +74,17 @@ else
   echo "  GPU 사용"
 fi
 
+CPUS=$(nproc)
+echo "  CPU ${CPUS}개"
+
+echo
+STEP="도킹 대상"
+echo "=== 4/6  도킹 대상 ==="
+python3 -u -I scripts/12_build_docking_set.py --novel "$CANDIDATES"
+python3 -u -I scripts/05_prepare_ligands.py \
+  --input experiment/docking/docking_set.csv \
+  --output experiment/docking/docking_set.sdf --progress-every 25
+
 # REQUIRE_GPU=1 이면 재어 봅니다. 위의 판단은 GNINA 가 하는 말을 읽은
 # 것뿐이고, 장치를 잡았다고 해놓고 CPU 로 도는 경우를 걸러내지 못합니다.
 # 한 분자를 GPU 와 CPU 로 각각 돌려 시간을 비교합니다. 2~3분 걸립니다.
@@ -88,17 +99,6 @@ if [ "${REQUIRE_GPU:-0}" = "1" ]; then
     exit 1
   fi
 fi
-
-CPUS=$(nproc)
-echo "  CPU ${CPUS}개"
-
-echo
-STEP="도킹 대상"
-echo "=== 4/6  도킹 대상 ==="
-python3 -u -I scripts/12_build_docking_set.py --novel "$CANDIDATES"
-python3 -u -I scripts/05_prepare_ligands.py \
-  --input experiment/docking/docking_set.csv \
-  --output experiment/docking/docking_set.sdf --progress-every 25
 
 echo
 STEP="재도킹 검증"
