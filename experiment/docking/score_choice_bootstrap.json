@@ -1,0 +1,37 @@
+{
+  "controls": {
+    "positive_known": 40,
+    "negative_implausible": 30
+  },
+  "draws": 4000,
+  "seed": 7,
+  "scores": {
+    "CNNscore": {
+      "auc": 0.9108333333333334,
+      "ci95": [
+        0.8241666666666667,
+        0.9808333333333333
+      ]
+    },
+    "CNN_VS": {
+      "auc": 0.9141666666666667,
+      "ci95": [
+        0.825,
+        0.9866666666666667
+      ]
+    }
+  },
+  "difference_cnn_vs_minus_cnnscore": {
+    "point": 0.0033333333333332993,
+    "ci95": [
+      -0.010833333333333361,
+      0.019166666666666665
+    ],
+    "includes_zero": true,
+    "reading": "두 점수를 대조군 70개로는 구분할 수 없습니다."
+  },
+  "why_cnnscore": [
+    "CNN_VS 는 CNNscore 에 CNNaffinity 를 곱한 값이라 CNNaffinity 의 크기 편향을 함께 들여옵니다.",
+    "CNNscore 는 0~1 확률이라 대조군 중앙값을 기준선으로 쓸 수 있지만 CNN_VS 는 고정된 눈금이 없습니다."
+  ]
+}

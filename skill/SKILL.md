@@ -44,6 +44,31 @@ python -I scripts/13_check_skill_references.py
 - 문체를 바꾸고 싶으면 보고서를 손으로 고치지 말고, 이 Skill이나
   `skill/report_instructions.md`를 고친 뒤 다시 생성합니다.
 
+## 모델 설정 (검증된 값)
+
+| 항목 | 값 | 출처 |
+|---|---|---|
+| 모델 | `solar-pro4` | 게이트웨이 `/v1/gateway/models` |
+| context | 512,000 | 게이트웨이 실측, `opencode.json` 과 일치 |
+| max output | 131,072 | 게이트웨이 실측, `opencode.json` 과 일치 |
+| reasoning | **아무 수준이나 가능** | 아래 |
+
+`solar-pro4` 는 `reasoning_effort` 를 받습니다(`minimal`·`low`·`medium`·`high`·
+`max`·`none`). **아무것도 주지 않으면 사고하지 않습니다**(`reasoning_tokens` 0).
+
+이 Skill 은 여섯 수준 전부에서 같은 답을 내도록 검증했습니다. 판단이 갈리는
+질문 4개를 수준마다 2회씩, 48회 물어 **모든 수준에서 8/8** 입니다. 그러니
+특정 수준을 지정할 필요가 없고, 기본값(사고 없음)으로도 재현됩니다.
+
+**주의 — 사고를 늘려도 틀린 전제는 교정되지 않습니다.** 이 Skill 에 한때
+"대조군 AUC가 가장 높은 `CNNscore`" 라고 적혀 있었는데 1위는 `CNN_VS` 였고,
+그때는 `max` 를 포함한 모든 수준에서 모델이 지시를 무시하고 `CNN_VS` 를
+골랐습니다(6/8). 문장을 사실대로 고치자 전 수준 8/8 이 되었습니다. 재현이
+안 되면 reasoning 을 올리기 전에 **이 문서의 주장이 데이터와 맞는지** 보십시오.
+
+`solar-mini-4.5` 는 이 게이트웨이에 없습니다. `solar-pro3` 은 legacy 이고
+context 가 128,000 이라 이 저장소의 근거 파일을 한 번에 담지 못합니다.
+
 ## 반드시 함께 써야 하는 한계
 
 아래 세 가지는 이 프로젝트에서 **측정된 사실**이고, 빠뜨리면 보고서가

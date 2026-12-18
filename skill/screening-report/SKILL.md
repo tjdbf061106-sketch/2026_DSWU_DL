@@ -84,7 +84,12 @@ python -I scripts/13_check_skill_references.py
 - `experiment/docking/docking_partial_summary.json` 의 `by_role` 이
   역할마다 `planned` 중 `docked` 가 몇 개인지 말합니다. 그 수를 쓰십시오.
 - **네 점수 중 무엇을 읽을지는 `experiment/docking/score_comparison.json` 이 정합니다.**
-  대조군 AUC가 가장 높은 `CNNscore` 로 읽고, `CNNaffinity` 로 읽지 않습니다.
+  `CNNscore` 로 읽고 `CNNaffinity` 로 읽지 않습니다. **`CNNscore` 가 AUC 1위라서가
+  아닙니다.** 1위는 `CNN_VS`(0.914 대 0.911)이지만 차이가 +0.003이고
+  `experiment/docking/score_choice_bootstrap.json` 의 95% 구간이 0을 포함해
+  대조군 70개로는 구분되지 않습니다. `CNN_VS` 는 `CNNaffinity` 를 곱한 값이라
+  크기 편향이 섞이고 0~1 확률이 아니어서 대조군 중앙값을 기준선으로 쓸 수
+  없습니다. 그래서 성질로 골랐습니다 — 이 이유를 보고서에 적으십시오.
   `CNNaffinity` 는 분자가 클수록 높아져 음성 대조군을 걸러내지 못합니다.
 - 점수는 **역할별로** 비교. 순위표 맨 위만 읽지 않음
 - **리간드 모델 순위와 도킹 순위를 합치지 않습니다.**

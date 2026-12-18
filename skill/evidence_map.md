@@ -96,7 +96,7 @@ python -I scripts/13_check_skill_references.py
 | 도킹 대상과 대조군 구성 | `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json` | 완료 |
 | 리간드 3D 생성 기록 | `experiment/docking/docking_set_preparation.json` | 완료 |
 | **재도킹 검증 (RMSD)** | `experiment/docking/redock_KEV_result.json` | 완료 |
-| 네 점수 중 무엇을 읽을지 | `experiment/docking/score_comparison.json` | 완료 |
+| 네 점수 중 무엇을 읽을지 | `experiment/docking/score_comparison.json`, `experiment/docking/score_choice_bootstrap.json`| 완료 |
 | 분자별 도킹 점수 479개 | `experiment/docking/docking_scores_partial.csv` | 완료 |
 | 역할별 집계 | `experiment/docking/docking_partial_summary.json` | 완료 |
 | **도킹으로 다시 매긴 후보 순위** | `experiment/docking/candidates_ranked_by_docking.csv`, `experiment/docking/docking_rank_summary.json` | 완료 |
