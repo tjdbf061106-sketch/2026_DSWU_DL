@@ -1,39 +1,39 @@
 {
-  "docked": 140,
+  "docked": 479,
   "counts": {
     "positive_approved": 9,
     "positive_known": 40,
     "negative_implausible": 30,
-    "candidate": 61
+    "candidate": 400
   },
   "scores": {
     "CNNscore": {
       "higher_is_stronger": true,
-      "auc_known_vs_implausible": 0.92,
-      "correlation_with_heavy_atoms": -0.4882,
+      "auc_known_vs_implausible": 0.9108,
+      "correlation_with_heavy_atoms": -0.3357,
       "by_role": {
         "positive_approved": {
           "n": 9,
-          "median": 0.935
+          "median": 0.95
         },
         "positive_known": {
           "n": 40,
-          "median": 0.9
+          "median": 0.925
         },
         "negative_implausible": {
           "n": 30,
-          "median": 0.262
+          "median": 0.352
         },
         "candidate": {
-          "n": 61,
-          "median": 0.626
+          "n": 400,
+          "median": 0.521
         }
       }
     },
     "CNN_VS": {
       "higher_is_stronger": true,
-      "auc_known_vs_implausible": 0.9208,
-      "correlation_with_heavy_atoms": -0.4105,
+      "auc_known_vs_implausible": 0.9142,
+      "correlation_with_heavy_atoms": -0.2476,
       "by_role": {
         "positive_approved": {
           "n": 9,
@@ -41,49 +41,49 @@
         },
         "positive_known": {
           "n": 40,
-          "median": 6.933
+          "median": 7.081
         },
         "negative_implausible": {
           "n": 30,
-          "median": 1.684
+          "median": 2.208
         },
         "candidate": {
-          "n": 61,
-          "median": 4.703
+          "n": 400,
+          "median": 3.756
         }
       }
     },
     "CNNaffinity": {
       "higher_is_stronger": true,
-      "auc_known_vs_implausible": 0.6667,
-      "correlation_with_heavy_atoms": 0.2471,
+      "auc_known_vs_implausible": 0.7108,
+      "correlation_with_heavy_atoms": 0.287,
       "by_role": {
         "positive_approved": {
           "n": 9,
-          "median": 7.4
+          "median": 7.347
         },
         "positive_known": {
           "n": 40,
-          "median": 7.623
+          "median": 7.52
         },
         "negative_implausible": {
           "n": 30,
-          "median": 7.226
+          "median": 6.652
         },
         "candidate": {
-          "n": 61,
-          "median": 7.558
+          "n": 400,
+          "median": 7.339
         }
       }
     },
     "minimizedAffinity": {
       "higher_is_stronger": false,
-      "auc_known_vs_implausible": 0.6258,
-      "correlation_with_heavy_atoms": -0.0272,
+      "auc_known_vs_implausible": 0.625,
+      "correlation_with_heavy_atoms": 0.01,
       "by_role": {
         "positive_approved": {
           "n": 9,
-          "median": -8.799
+          "median": -8.958
         },
         "positive_known": {
           "n": 40,
@@ -91,11 +91,11 @@
         },
         "negative_implausible": {
           "n": 30,
-          "median": -7.462
+          "median": -7.011
         },
         "candidate": {
-          "n": 61,
-          "median": -9.057
+          "n": 400,
+          "median": -8.964
         }
       }
     }

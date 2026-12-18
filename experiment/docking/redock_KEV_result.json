@@ -1,0 +1,118 @@
+{
+  "mode": "redocking_validation",
+  "question": "Does GNINA reproduce the deposited pose of the co-crystal ligand from a regenerated 3D conformer?",
+  "receptor": {
+    "path": "experiment/receptor/6N7A_B_receptor.pdb",
+    "sha256": "6bc7997190449bbed448fccd1683ca341b9879ce1e3857be0b60570ecdc38a90"
+  },
+  "crystal_pose": {
+    "path": "experiment/receptor/6N7A_B_KEV_reference.sdf",
+    "sha256": "0cea950e2edb11b0d69fd68d9e4f6171855bb02b241cb9a35cc2f5a96e409caa"
+  },
+  "docked_input": {
+    "path": "experiment/docking/KEV_regenerated.sdf",
+    "sha256": "0753ac278bbe50ca6f3cc64c81d8a0b0ea7678239202cda4c0b32b5ea363af0a"
+  },
+  "run": {
+    "command": "/content/gnina --no_gpu -r /content/2026_DSWU_DL/experiment/receptor/6N7A_B_receptor.pdb -l /content/2026_DSWU_DL/experiment/docking/KEV_regenerated.sdf --autobox_ligand /content/2026_DSWU_DL/experiment/receptor/6N7A_B_KEV_reference.sdf --autobox_add 4.0 --cpu 2 --exhaustiveness 4 --num_modes 9 --seed 13 --out /content/2026_DSWU_DL/experiment/docking/redock_KEV_poses.sdf",
+    "returncode": 0,
+    "seconds": 136.62,
+    "settings": {
+      "cpu": 2,
+      "exhaustiveness": 4,
+      "num_modes": 9,
+      "seed": 13,
+      "autobox_add": 4.0,
+      "gpu_requested": false,
+      "gpu_used": false,
+      "extra": []
+    },
+    "warning": null
+  },
+  "poses": [
+    {
+      "rank": 1,
+      "rmsd_to_crystal_angstrom": 0.316,
+      "CNNscore": 0.9573871493,
+      "CNNaffinity": 7.8466758728,
+      "minimizedAffinity": -9.11037,
+      "CNN_VS": 7.5123066902
+    },
+    {
+      "rank": 2,
+      "rmsd_to_crystal_angstrom": 1.276,
+      "CNNscore": 0.7492240071,
+      "CNNaffinity": 7.3877944946,
+      "minimizedAffinity": -8.43081,
+      "CNN_VS": 5.5351128578
+    },
+    {
+      "rank": 3,
+      "rmsd_to_crystal_angstrom": 1.606,
+      "CNNscore": 0.3652343154,
+      "CNNaffinity": 6.9955220222,
+      "minimizedAffinity": -7.96347,
+      "CNN_VS": 2.5550045967
+    },
+    {
+      "rank": 4,
+      "rmsd_to_crystal_angstrom": 2.699,
+      "CNNscore": 0.2939439714,
+      "CNNaffinity": 6.9542775154,
+      "minimizedAffinity": -8.33695,
+      "CNN_VS": 2.0441679955
+    },
+    {
+      "rank": 5,
+      "rmsd_to_crystal_angstrom": 0.409,
+      "CNNscore": 0.2693648934,
+      "CNNaffinity": 6.9190115929,
+      "minimizedAffinity": -7.75477,
+      "CNN_VS": 1.8637387753
+    },
+    {
+      "rank": 6,
+      "rmsd_to_crystal_angstrom": 2.873,
+      "CNNscore": 0.2138550282,
+      "CNNaffinity": 5.8459277153,
+      "minimizedAffinity": -9.05038,
+      "CNN_VS": 1.2501810789
+    },
+    {
+      "rank": 7,
+      "rmsd_to_crystal_angstrom": 1.178,
+      "CNNscore": 0.2057998925,
+      "CNNaffinity": 6.5079689026,
+      "minimizedAffinity": -8.25244,
+      "CNN_VS": 1.3393392563
+    },
+    {
+      "rank": 8,
+      "rmsd_to_crystal_angstrom": 2.516,
+      "CNNscore": 0.1926311851,
+      "CNNaffinity": 6.3826198578,
+      "minimizedAffinity": -9.4834,
+      "CNN_VS": 1.2294915915
+    },
+    {
+      "rank": 9,
+      "rmsd_to_crystal_angstrom": 1.623,
+      "CNNscore": 0.1889715046,
+      "CNNaffinity": 6.0590362549,
+      "minimizedAffinity": -7.26155,
+      "CNN_VS": 1.144985199
+    }
+  ],
+  "top_pose_rmsd_angstrom": 0.316,
+  "best_pose_rmsd_angstrom": 0.316,
+  "best_pose_rank": 1,
+  "pass_threshold_angstrom": 2.0,
+  "passed": true,
+  "docked_at_utc": "2026-12-18T00:30:26+00:00",
+  "environment": {
+    "mode": "binary",
+    "binary": "/content/gnina",
+    "gpu": false,
+    "gnina_version": "gnina v1.3.3 master:6fe1ce2   Built Jun 30 2026."
+  }
+}

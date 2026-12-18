@@ -95,10 +95,13 @@ python -I scripts/13_check_skill_references.py
 | 수용체·결정 리간드 파일 | `experiment/receptor/6N7A_B_receptor.pdb`, `experiment/receptor/6N7A_B_KEV_reference.sdf` | 완료 |
 | 도킹 대상과 대조군 구성 | `experiment/docking/docking_set.csv`, `experiment/docking/docking_set_summary.json` | 완료 |
 | 리간드 3D 생성 기록 | `experiment/docking/docking_set_preparation.json` | 완료 |
-| **재도킹 검증 (RMSD)** | `experiment/docking/redock_KEV_result.json` | 실행 중 |
-| 후보 도킹 점수 | `experiment/docking/docking_scores_partial.csv` | 실행 중 |
-| 도킹 진행 상황 | `experiment/docking/docking_partial_summary.json` | 실행 중 |
-| **역할별 점수 비교 그림** | `experiment/figures/docking_roles.png` | 실행 중 |
+| **재도킹 검증 (RMSD)** | `experiment/docking/redock_KEV_result.json` | 완료 |
+| 네 점수 중 무엇을 읽을지 | `experiment/docking/score_comparison.json` | 완료 |
+| 분자별 도킹 점수 479개 | `experiment/docking/docking_scores_partial.csv` | 완료 |
+| 역할별 집계 | `experiment/docking/docking_partial_summary.json` | 완료 |
+| **도킹으로 다시 매긴 후보 순위** | `experiment/docking/candidates_ranked_by_docking.csv`, `experiment/docking/docking_rank_summary.json` | 완료 |
+| **역할별 점수 비교 그림** | `experiment/figures/docking_roles.png` | 완료 |
+| **모델 순위 대 도킹 점수 그림** | `experiment/figures/rank_vs_docking.png` | 완료 |
 | 최종 후보 구조 그림 | `experiment/figures/top_candidates.png` | 완료 |
 
 > 도킹 점수는 **역할별로 비교**합니다.
@@ -107,10 +110,16 @@ python -I scripts/13_check_skill_references.py
 > 입니다. 음성 대조군이 승인 약물만큼 점수를 받았다면 도킹이 걸러내지
 > 못한 것이고, 그 사실을 그대로 씁니다.
 >
-> **도킹이 끝까지 가지 못했으면** `experiment/docking/docking_partial_summary.json`
-> 의 `by_role` 에 역할별로 **몇 개 중 몇 개**가 끝났는지 들어 있습니다.
-> 그 수를 그대로 쓰고, 끝나지 않은 역할은 빈 칸으로 두십시오.
-> 돌지 않은 분자의 점수를 추정해서 채우지 마십시오.
+> **도킹은 479개 전부 끝났습니다**(대조군 79 · 후보 400).
+> `experiment/docking/docking_partial_summary.json` 의 `by_role` 이 역할마다 `planned` 중
+> `docked` 가 몇 개인지 말합니다. 그 수를 그대로 쓰십시오. 파일 이름에
+> `partial` 이 남아 있는 것은 부분 실행 중에 만든 이름이기 때문이고,
+> 내용은 전체입니다.
+>
+> **후보 순위는 두 가지가 따로 있습니다.** 리간드 모델 순위(`final_rank`)와
+> 도킹 순위(`docking_rank`)이고, `experiment/docking/docking_rank_summary.json` 의
+> `rank_agreement_spearman` 이 +0.019 로 둘은 사실상 무관합니다. 둘을
+> 평균 내거나 하나로 합친 점수를 만들지 마십시오. 단위가 다릅니다.
 
 ## 8. 재현
 

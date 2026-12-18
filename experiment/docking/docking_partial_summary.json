@@ -1,5 +1,5 @@
 {
-  "read_at_utc": "2026-12-17T00:11:27+00:00",
+  "read_at_utc": "2026-12-18T01:30:15+00:00",
   "poses_files": [
     "experiment/docking/chunk000_poses.sdf",
     "experiment/docking/chunk001_poses.sdf",
@@ -7,12 +7,29 @@
     "experiment/docking/chunk003_poses.sdf",
     "experiment/docking/chunk004_poses.sdf",
     "experiment/docking/chunk005_poses.sdf",
-    "experiment/docking/chunk006_poses.sdf"
+    "experiment/docking/chunk006_poses.sdf",
+    "experiment/docking/chunk007_poses.sdf",
+    "experiment/docking/chunk008_poses.sdf",
+    "experiment/docking/chunk009_poses.sdf",
+    "experiment/docking/chunk010_poses.sdf",
+    "experiment/docking/chunk011_poses.sdf",
+    "experiment/docking/chunk012_poses.sdf",
+    "experiment/docking/chunk013_poses.sdf",
+    "experiment/docking/chunk014_poses.sdf",
+    "experiment/docking/chunk015_poses.sdf",
+    "experiment/docking/chunk016_poses.sdf",
+    "experiment/docking/chunk017_poses.sdf",
+    "experiment/docking/chunk018_poses.sdf",
+    "experiment/docking/chunk019_poses.sdf",
+    "experiment/docking/chunk020_poses.sdf",
+    "experiment/docking/chunk021_poses.sdf",
+    "experiment/docking/chunk022_poses.sdf",
+    "experiment/docking/chunk023_poses.sdf"
   ],
-  "complete": false,
-  "ligands_docked": 140,
+  "complete": true,
+  "ligands_docked": 479,
   "ligands_planned": 479,
-  "poses_read": 1256,
+  "poses_read": 4307,
   "score": "CNNscore",
   "by_role": {
     "positive_approved": {
@@ -37,11 +54,11 @@
       "max": 0.968
     },
     "candidate": {
-      "docked": 61,
+      "docked": 400,
       "planned": 400,
-      "median": 0.626,
-      "p90": 0.899,
-      "max": 0.95
+      "median": 0.521,
+      "p90": 0.879,
+      "max": 0.993
     }
   },
   "controls_complete": true,

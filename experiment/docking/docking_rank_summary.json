@@ -1,0 +1,65 @@
+{
+  "docked_candidates": 400,
+  "rank_agreement_spearman": 0.0194,
+  "control_thresholds": {
+    "positive_approved_median": 0.95,
+    "positive_known_median": 0.925,
+    "negative_implausible_median": 0.352
+  },
+  "counts": {
+    "at_or_above_approved_median": 4,
+    "at_or_above_known_median": 17,
+    "at_or_below_implausible_median": 137,
+    "distinct_frameworks_above_approved": 4
+  },
+  "top": [
+    {
+      "docking_rank": 1,
+      "chembl_id": "CHEMBL5566816",
+      "final_rank": 180,
+      "CNNscore": 0.9934,
+      "selectivity": 2.298,
+      "pred_JAK1": 7.267,
+      "in_training": false,
+      "extrapolated": true,
+      "admet_flags": 3
+    },
+    {
+      "docking_rank": 2,
+      "chembl_id": "CHEMBL3667476",
+      "final_rank": 375,
+      "CNNscore": 0.9722,
+      "selectivity": 2.114,
+      "pred_JAK1": 8.806,
+      "in_training": false,
+      "extrapolated": false,
+      "admet_flags": 0
+    },
+    {
+      "docking_rank": 3,
+      "chembl_id": "CHEMBL5918799",
+      "final_rank": 232,
+      "CNNscore": 0.9712,
+      "selectivity": 2.231,
+      "pred_JAK1": 7.621,
+      "in_training": false,
+      "extrapolated": false,
+      "admet_flags": 0
+    },
+    {
+      "docking_rank": 4,
+      "chembl_id": "CHEMBL4560226",
+      "final_rank": 317,
+      "CNNscore": 0.9571,
+      "selectivity": 2.157,
+      "pred_JAK1": 7.8,
+      "in_training": false,
+      "extrapolated": false,
+      "admet_flags": 1
+    }
+  ],
+  "sources": {
+    "scores": "experiment/docking/docking_scores_partial.csv",
+    "candidates": "experiment/screening_full/final_candidates.csv"
+  }
+}

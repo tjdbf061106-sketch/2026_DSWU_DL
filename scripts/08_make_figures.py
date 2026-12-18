@@ -831,6 +831,60 @@ def figure_top_candidates() -> Path:
     return save(fig, "top_candidates")
 
 
+# --------------------------------------------------------------------------
+# Figure: the ligand ranking against the docking score
+# --------------------------------------------------------------------------
+
+def figure_rank_vs_docking() -> Path:
+    """후보 400개를 리간드 모델 순위 대 CNNscore 로 흩어 그립니다.
+
+    두 방법이 같은 것을 본다면 왼쪽이 높고 오른쪽이 낮은 기울기가 보여야
+    합니다. 보이지 않는다는 것이 이 그림의 내용입니다.
+    """
+    import pandas as pd
+
+    frame = pd.read_csv(REPO / "experiment/docking/candidates_ranked_by_docking.csv")
+    summary = read_json("experiment/docking/docking_rank_summary.json")
+    bands = summary["control_thresholds"]
+    approved = bands["positive_approved_median"]
+    implausible = bands["negative_implausible_median"]
+    agreement = summary["rank_agreement_spearman"]
+
+    apply_style()
+    fig, ax = plt.subplots(figsize=(7.0, 4.0))
+
+    # 대조군이 정한 두 선. 후보가 어디에 놓였는지는 이 선에 대해서만 뜻이 있다.
+    ax.axhspan(approved, 1.0, color=BLUE, alpha=0.07, zorder=0)
+    ax.axhspan(0.0, implausible, color=ORANGE, alpha=0.07, zorder=0)
+    for value, color, label in ((approved, BLUE, f"승인 JAK 억제제 중앙값 {approved:.2f}"),
+                                (implausible, ORANGE, f"이상한 구조 중앙값 {implausible:.2f}")):
+        ax.axhline(value, color=color, linewidth=1.2, linestyle=(0, (4, 3)), zorder=1)
+        ax.text(0.995, value, f"  {label}", transform=ax.get_yaxis_transform(),
+                va="center", ha="left", fontsize=8, color=color)
+
+    ax.scatter(frame["final_rank"], frame["CNNscore"], s=14, color=AQUA,
+               alpha=0.55, linewidths=0.6, edgecolors=SURFACE, zorder=3)
+
+    above = frame[frame["CNNscore"] >= approved]
+    ax.scatter(above["final_rank"], above["CNNscore"], s=46, color=BLUE,
+               linewidths=1.2, edgecolors=SURFACE, zorder=4)
+    for _, row in above.iterrows():
+        ax.annotate(f"{int(row['final_rank'])}위",
+                    (row["final_rank"], row["CNNscore"]),
+                    textcoords="offset points", xytext=(0, 9),
+                    ha="center", fontsize=8, color=BLUE)
+
+    ax.set_xlabel("리간드 기반 모델 순위 (낮을수록 모델이 좋게 본 것)")
+    ax.set_ylabel("GNINA CNNscore (결합 포즈일 확률)")
+    ax.set_ylim(0, 1.05)
+    ax.set_title(f"두 방법은 서로 다른 것을 본다 — 순위 상관 {agreement:+.3f}, "
+                 f"{len(above)}/{len(frame)}개만 승인 약물 수준")
+    ax.grid(axis="x", visible=False)
+    recede(ax)
+    fig.subplots_adjust(right=0.78)
+    return save(fig, "rank_vs_docking")
+
+
 FIGURES = {
     "activity_parity": figure_activity_parity,
     "model_cost": figure_model_cost,
@@ -842,6 +896,7 @@ FIGURES = {
     "applicability_domain": figure_domain,
     "docking_roles": figure_docking_roles,
     "top_candidates": figure_top_candidates,
+    "rank_vs_docking": figure_rank_vs_docking,
 }
 
 

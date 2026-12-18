@@ -78,16 +78,18 @@ python -I scripts/13_check_skill_references.py
 
 - `experiment/docking/redock_KEV_result.json` 의 `passed` 가 `true`.
   **거짓이면 후보 도킹 결과를 보고서에 쓰지 않습니다.**
-- `experiment/docking/docking_scores_partial.csv` 의 화합물이
-  `experiment/docking/docking_set.csv` 의 입력과 대응하고,
-  돌지 않은 화합물도 수와 함께 기록됨
-- 도킹은 20개씩 묶어 돌리므로 **중간에 끊긴 채로 끝날 수 있습니다.**
-  `experiment/docking/docking_partial_summary.json` 의 `by_role` 이
-  역할마다 `planned` 중 `docked` 가 몇 개인지 말합니다. 그 수를 쓰고,
-  돌지 않은 분자의 점수를 추정해서 채우지 마십시오.
+- `experiment/docking/docking_scores_partial.csv` 에 479개가 모두 있고
+  `experiment/docking/docking_set.csv` 의 입력과 대응함.
+  파일 이름의 `partial` 은 부분 실행 중에 붙인 이름이고 내용은 전체입니다.
+- `experiment/docking/docking_partial_summary.json` 의 `by_role` 이
+  역할마다 `planned` 중 `docked` 가 몇 개인지 말합니다. 그 수를 쓰십시오.
+- **네 점수 중 무엇을 읽을지는 `experiment/docking/score_comparison.json` 이 정합니다.**
+  대조군 AUC가 가장 높은 `CNNscore` 로 읽고, `CNNaffinity` 로 읽지 않습니다.
+  `CNNaffinity` 는 분자가 클수록 높아져 음성 대조군을 걸러내지 못합니다.
 - 점수는 **역할별로** 비교. 순위표 맨 위만 읽지 않음
-- GNINA의 `CNNaffinity`(높을수록 강함)와 `minimizedAffinity`(낮을수록 강함)를
-  섞지 않음
+- **리간드 모델 순위와 도킹 순위를 합치지 않습니다.**
+  `experiment/docking/docking_rank_summary.json` 의 `rank_agreement_spearman` 이 +0.019 입니다.
+  두 순위는 단위가 달라 평균 낼 수 없고, 둘 다 통과한 것만 추립니다.
 
 ## 8. 서술 금지 사항
 
