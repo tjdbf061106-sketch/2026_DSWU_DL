@@ -55,6 +55,16 @@ python -I scripts/16_build_report.py
 | `experiment/figures/selectivity_distribution.png` | 선택성 분포 |
 | `experiment/figures/admet_flags.png` | 후보 대 승인 약물 ADMET 경고율 |
 | `experiment/figures/applicability_domain.png` | 학습 범위와의 거리 |
+| `experiment/figures/docking_roles.png` | 역할별 CNNscore 분포 (대조군 대 후보) |
+| `experiment/figures/rank_vs_docking.png` | 리간드 모델 순위 대 CNNscore, 대조군 기준선 |
+| `experiment/figures/top_candidates.png` | **리간드 모델** 상위권에서 뼈대가 서로 다른 8개의 구조 |
+
+**`experiment/figures/top_candidates.png` 는 도킹이 통과시킨 후보의 그림이 아닙니다.**
+`final_rank`(리간드 모델 순위)로 정렬해 뼈대가 겹치지 않는 앞쪽 8개를
+그린 것이고, 모델 순위 1~12위에 해당합니다. 도킹 기준을 넘은 4개는
+모델 순위 180·375·232·317위라 **이 그림에 한 개도 없습니다.** 도킹 통과
+후보를 이야기하는 문단 아래에 이 그림을 놓으면 읽는 사람이 속습니다.
+그 넷은 표로만 제시하고, 그림이 필요하면 `experiment/figures/rank_vs_docking.png` 를 씁니다.
 
 **없는 그림의 제목만 만들지 않습니다.** 해당 시각화가 없으면 없다고 씁니다.
 
