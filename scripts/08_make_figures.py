@@ -298,52 +298,45 @@ def figure_funnel() -> Path:
 # --------------------------------------------------------------------------
 
 def figure_properties() -> Path:
-    """Four descriptors against the four Ro5 limits, as the filter sees them."""
+    """Four descriptors against the four Ro5 limits, as the filter sees them.
+
+    The bars come from `experiment/screening_full/property_histograms.json`,
+    not from the 1,050,446-row library CSV: that file is raw screening input,
+    too big for the repository, and a figure only ever needed the bar heights.
+    `scripts/23_summarize_property_histograms.py` writes them.
+    """
     import numpy as np
 
-    path = REPO / "data" / "screening_full" / "representatives.csv"
-    if not path.exists():
-        raise SystemExit(f"{path} not found; run the full screen first")
-
-    columns = ["mw", "logp", "hbd", "hba"]
-    values: dict[str, list[float]] = {c: [] for c in columns}
-    with path.open(encoding="utf-8", newline="") as handle:
-        for row in csv.DictReader(handle):
-            for column in columns:
-                values[column].append(float(row[column]))
-
+    summary = read_json("experiment/screening_full/property_histograms.json")
     panels = [
-        ("mw", "분자량 (Da)", 500, False),
-        ("logp", "logP", 5, False),
-        ("hbd", "수소결합 주개", 5, True),
-        ("hba", "수소결합 받개", 10, True),
+        ("mw", "분자량 (Da)"),
+        ("logp", "logP"),
+        ("hbd", "수소결합 주개"),
+        ("hba", "수소결합 받개"),
     ]
 
     fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.4))
-    n = len(values["mw"])
+    n = summary["molecules"]
 
-    for ax, (column, title, limit, discrete) in zip(axes.flat, panels):
-        data = np.asarray(values[column])
-        over = float((data > limit).mean() * 100)
+    for ax, (column, title) in zip(axes.flat, panels):
+        panel = summary["panels"][column]
+        edges = np.asarray(panel["edges"], dtype=float)
+        counts = np.asarray(panel["counts"], dtype=float)
+        limit = panel["limit"]
+        over = panel["over_limit_percent"]
 
-        if discrete:
+        if panel["discrete"]:
             # Counts are integers: bin edges on the half-integers put each bar
             # over the value it counts instead of between two of them.
-            top = int(np.percentile(data, 99.9))
-            edges = np.arange(-0.5, max(top, limit + 2) + 1.5, 1.0)
-            ax.hist(data, bins=edges, color=BLUE, linewidth=0, rwidth=0.82)
+            centers = (edges[:-1] + edges[1:]) / 2
+            ax.bar(centers, counts, width=0.82, color=BLUE, linewidth=0)
             ax.set_xlim(edges[0], edges[-1])
         else:
             # The long tail is real but it is a handful of molecules; drawn in
             # full it leaves the bulk of the library squeezed against the axis.
-            low = float(np.percentile(data, 0.1))
-            high = float(np.percentile(data, 99.9))
-            pad = (high - low) * 0.04
-            view_low, view_high = min(low, limit * 0.2) - pad, max(high, limit * 1.3) + pad
-            ax.hist(data, bins=70, range=(view_low, view_high),
-                    color=BLUE, linewidth=0)
-            ax.set_xlim(view_low, view_high)
-            outside = float(((data < view_low) | (data > view_high)).mean() * 100)
+            ax.stairs(counts, edges, fill=True, color=BLUE, linewidth=0)
+            ax.set_xlim(edges[0], edges[-1])
+            outside = panel["outside_view_percent"]
             if outside >= 0.05:
                 ax.annotate(f"축 밖 {outside:.1f}%", xy=(0.99, 0.99),
                             xycoords="axes fraction", ha="right", va="top",
@@ -917,9 +910,26 @@ def main() -> None:
     for name in chosen:
         if name not in FIGURES:
             raise SystemExit(f"unknown figure: {name}; --list shows them")
-        path = FIGURES[name]()
+
+    # One figure that cannot find its input used to stop the whole run, so a
+    # missing file silently cost every figure after it. Each is drawn on its
+    # own now; what failed is named at the end, and the exit code still says so.
+    failed: list[tuple[str, str]] = []
+    for name in chosen:
+        try:
+            path = FIGURES[name]()
+        except (SystemExit, FileNotFoundError, KeyError) as problem:
+            failed.append((name, str(problem)))
+            print(f"  {name:22} 건너뜀 — {problem}")
+            continue
         size_kb = path.stat().st_size / 1024
         print(f"  {name:22} {path.relative_to(REPO)}  ({size_kb:,.0f} KB)")
+
+    if failed:
+        print(f"\n그린 그림 {len(chosen) - len(failed)}개 / 실패 {len(failed)}개")
+        for name, problem in failed:
+            print(f"  {name}: {problem}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

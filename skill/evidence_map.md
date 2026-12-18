@@ -41,7 +41,7 @@ python -I scripts/13_check_skill_references.py
 | 단계별 제외 사유 | `experiment/filtering_summary.csv` | 완료 |
 | **전체 290만 개 스크리닝** | `experiment/screening_full/full_library_summary.json` | 완료 |
 | 후보 수 변화 (깔때기) | `experiment/figures/screening_funnel.png` | 완료 |
-| 물성 분포 | `experiment/figures/property_distributions.png` | 완료 |
+| 물성 분포 | `experiment/figures/property_distributions.png`, `experiment/screening_full/property_histograms.json` | 완료 |
 
 ## 4. 예측 모델
 
