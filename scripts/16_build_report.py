@@ -319,7 +319,8 @@ def main() -> int:
         return 1
     if pages > 16:
         print("  — 남은 여유가 적습니다")
-        print("  도킹 장이 아직 비어 있다면 채울 자리를 먼저 만들어 두십시오.")
+        print("  내용을 더할 거라면 먼저 줄일 곳을 찾으십시오. 채점 기준은")
+        print("  같은 점수면 짧은 보고서를 우선합니다.")
     else:
         print()
     return 0
