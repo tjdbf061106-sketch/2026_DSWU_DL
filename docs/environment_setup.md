@@ -77,19 +77,26 @@ python -m venv .venv
 - 기본 설정인 512개 표본으로 실행할 때도 ZIP 스트리밍 시간(약 42초)은 거의 동일하다.
   표본 수가 늘어나면 RDKit 파싱 시간만 추가된다.
 
-## 6. 아직 준비되지 않은 것
+## 6. 환경 구축 결과
 
-| 항목 | 상태 | 필요한 조치 |
+| 항목 | 상태 | 실제로 한 것 |
 |---|---|---|
-| ADMET-AI | 미설치 | 별도 conda/venv 환경 필요. torch 포함 약 2–3 GB 다운로드. 이 PC(RAM 7.7 GB, CPU 전용)에서 처리량 재측정 필요 |
-| GNINA | 실행 불가 | Docker Desktop 미설치. 설치 파일은 OneDrive에 있으나 WSL2 + 관리자 권한 + 재부팅이 필요하므로 사용자가 직접 설치해야 한다 |
-| REINVENT4 | 미설치 | 소스 ZIP은 OneDrive에 있음. CPU 전용 환경에서 학습·생성 비용을 먼저 검토할 것 |
-| 질병·타겟·PDB | **미확정** | 연구 결정 사항. 확정 전에는 `configs/project.template.yaml`의 값을 `null`로 유지 |
+| ADMET-AI | **설치·실행 완료 (1.4.0)** | Docker 없이 pip로 설치했다. 의존성 충돌을 피해 별도 가상환경 `.venv-admet`으로 분리했다. 후보 2,000개 예측 완료 |
+| GNINA | **실행 완료 (v1.3.3)** | 이 PC는 CUDA가 없어 Docker Desktop을 설치해도 GPU를 못 쓴다. **Colab에서 바이너리로 실행**했다. 479개를 16.5시간, 24묶음으로 나눠 처리 |
+| 질병·타겟·PDB | **확정** | 류마티스 관절염 · JAK1 · 안티타겟 JAK2 · PDB 6N7A 체인 B ([target_selection.md](target_selection.md)) |
+| REINVENT4 | **미설치·미실행** | 소스 ZIP은 있으나 CPU 전용 환경의 학습·생성 비용을 검증하지 못했다. 결과를 만들어 쓰지 않았다 |
 
-## 7. 다음 단계
+Docker를 설치하지 않은 것은 회피가 아니라 **자원 판단**이다. GNINA의 CNN 채점은
+GPU에서 의미 있게 빨라지는데(같은 분자 GPU 30.6초 대 CPU 104.0초, 3.40배) 이 PC에는
+CUDA 장치가 없다. Docker가 있어도 CPU로만 돌아간다. 그래서 환경을 Colab으로 옮겼다.
 
-1. 질병과 타겟 단백질을 확정한다. `target_selection_audit/`의 조사 결과를 근거로 사용한다.
-2. 확정 후 `configs/project.template.yaml`을 `configs/project.local.yaml`로 복사해 채운다.
-3. 512개 표본으로 `01` → `02`를 실제 실행하고 결과를 `experiment/screening/`에 보존한다.
-4. 타겟 활성 예측 모델을 추가하고, ADMET·도킹 환경 구축 여부를 계산 자원 기준으로 결정한다.
-5. 모든 실제 산출물이 모인 뒤 `skill/screening-report/SKILL.md`로 Solar Pro4 보고서를 생성한다.
+## 7. 실행 순서 (실제로 돌린 순서)
+
+1. 질병·타겟 확정 — `target_selection_audit/`의 후보 27개 조사를 근거로 JAK1 선택
+2. 512개 표본으로 `01` → `02`를 검증한 뒤 전체로 확장
+3. 활성 모델 학습(`03`), 전체 라이브러리 스크리닝(`07`), 선택성(`09`), ADMET(`10`),
+   적용 범위(`11`)
+4. 수용체 준비(`04`) → 도킹 집합 구성(`12`) → Colab 도킹(`17`).
+   `21_check_gpu.py`가 GPU 실사용을 시간으로 재고, 통과해야 도킹이 시작된다
+5. 집계(`20`, `22`)와 그림(`08`)
+6. `skill/`로 Solar Pro 4 보고서 생성 → `16_build_report.py`로 DOCX 변환
