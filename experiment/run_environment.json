@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-12-14T16:55:28+00:00",
+  "recorded_at_utc": "2026-12-19T16:24:41+00:00",
   "repo_root": "C:\\Users\\UserK\\DL",
   "hardware": {
     "platform": "Windows-10-10.0.26100-SP0",
@@ -9,10 +9,12 @@
     "logical_cores": 8,
     "physical_cores": 4,
     "total_ram_gb": 7.72,
-    "available_ram_gb": 1.01
+    "available_ram_gb": 1.44
   },
   "accelerators": {
-    "torch": "not installed",
+    "torch_version": "2.14.1+cpu",
+    "cuda_available": false,
+    "cuda_device_count": 0,
     "nvidia_smi": "not found"
   },
   "core_packages": {
@@ -25,7 +27,7 @@
     "psutil": "7.2.2"
   },
   "optional_packages": {
-    "torch": "not installed",
+    "torch": "2.14.1+cpu",
     "admet-ai": "not installed",
     "chemprop": "not installed"
   },
@@ -60,7 +62,7 @@
     }
   ],
   "git": {
-    "commit": "5d911e073ed47328bd5e05f8fc66120c9f75cd5e",
+    "commit": "cf96d0a92d24e2758783f7e6ca7cf25d2c731453",
     "branch": "main",
     "dirty": true,
     "remote": "https://github.com/tjdbf061106-sketch/2026_DSWU_DL.git"

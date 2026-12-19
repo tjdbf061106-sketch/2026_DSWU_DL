@@ -29,6 +29,13 @@ checkpoints/
 *.tar
 *.zip
 
+# Exception to the blanket *.pt rule above.
+# The four activity-model checkpoints are 11 MB in total and the assignment
+# checklist asks for the weights, not just a summary of them. With these in the
+# repository a fresh clone can run 09_score_selectivity.py and
+# 11_applicability_domain.py without retraining. Larger weights stay ignored.
+!experiment/activity_model/*.pt
+
 # Exceptions to the blanket *.sdf rule above.
 # These two files define the docking run and must travel with the repo: the
 # crystal ligand is what --autobox_ligand measures the search box from, and the

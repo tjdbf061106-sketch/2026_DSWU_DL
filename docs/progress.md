@@ -147,17 +147,20 @@
       **137개(34.2%)가 음성 대조군 중앙값 이하**입니다.
       통과한 4개는 전부 모델 순위 180위 밖(180·375·232·317)에서 나왔습니다.
 
-## 6단계 · 스킬·보고서 (PDF 장 21–29) — ⚠️ 보고서 18쪽 완성, 재검증 대기
+## 6단계 · 스킬·보고서 (PDF 장 21–29) — 완료 (최종 20쪽, 2026-12-20 실측)
 
 - [x] `skill/SKILL.md`, `skill/screening-report/SKILL.md`, `.opencode/skills/` 등록본
-- [x] **깨진 참조 전부 수정** — `13_check_skill_references.py` 기준 156개 정상, 깨짐 0
+- [x] **깨진 참조 전부 수정** — `13_check_skill_references.py` 기준 깨짐 0
+      (당시 156개, 10장을 넣은 뒤 현재 182개)
 - [x] 실제 결과에 맞게 SKILL 갱신 — 끊긴 도킹을 읽는 법, `selected_model`을
       "스크리닝이 쓴 모델"로 오해하지 말라는 경고 포함
-- [x] **matplotlib 그림 11개** (`08_make_figures.py`, 전부 저장소 결과 파일을 읽음)
+- [x] **matplotlib 그림 12개** (`08_make_figures.py` 11개 + `26_figure_generated.py` 1개,
+      전부 저장소 결과 파일을 읽음)
       `activity_parity` · `model_cost` · `screening_funnel` · `property_distributions`
       · `model_applicability` · `selectivity_distribution` · `admet_flags`
       · `applicability_domain` · `docking_roles` · `top_candidates`
-      · `rank_vs_docking` (보고서는 이 중 10개를 씁니다)
+      · `rank_vs_docking` · `reinvent_comparison`
+      (보고서는 이 중 11개를 씁니다. `model_applicability` 는 만들지만 쓰지 않습니다)
 - [x] OpenCode 1.19.6 설치, BAZE 게이트웨이로 Solar Pro 4 연결
 - [x] Solar Pro 4로 보고서 생성 → `report/final_report.docx`
 - [x] **11pt · 20쪽 이하 검증** — Word COM으로 실측. 10장을 넣기 전 19쪽(표 17 · 그림 10),
@@ -237,6 +240,28 @@ reasoning 수준을 Skill 에 지정할 것.
       "AUC 1위" 가 아니라 "크기 편향이 안 섞이고 0~1 확률이라 기준선을 쓸 수
       있음" 으로 바꿨습니다. 그 뒤 전 수준 8/8.
 
+## 제출 직전 재현 테스트 (2026-12-20)
+
+GitHub 에서 다시 clone(`cf96d0a`, 213개 파일)해 측정했습니다.
+
+| 검사 | 결과 |
+|---|---|
+| `13_check_skill_references.py` | 182개 전부 정상, 깨짐 0 |
+| `08_make_figures.py` | 그림 11개 **바이트까지 동일** |
+| `26_figure_generated.py` | 그림·비교 JSON **바이트까지 동일** |
+| `16_build_report.py` | 20쪽 · 표 20 · 그림 11, 본문 글자 **동일**(sha256 일치) |
+| `25_evaluate_generated.py` | 4,477개 통과·뼈대 2,199종까지 동일 |
+
+`25_evaluate_generated.py` 의 신규성 비교만 재현되지 않습니다. 대조 대상인
+`data/screening_full/representatives.csv`(205 MB)가 저장소에 없기 때문입니다.
+스크립트는 그 경우 "라이브러리가 없어 신규성 검사를 건너뜁니다" 라고 알리고
+나머지를 계속합니다. 활성 모델 가중치 4개(11 MB)는 이 점검에서 저장소에
+넣었으므로, `09_score_selectivity.py` 와 `11_applicability_domain.py` 는
+clone 직후 바로 돌아갑니다.
+
+DOCX 파일 자체는 바이트가 다릅니다 — 생성 시각과 내부 식별자가 들어가기
+때문이고, 본문 글자는 116,559자로 sha256 까지 같습니다.
+
 ## 선택 · 화학 공간 확장
 
 - [x] **REINVENT4 설치·실행 (2026-12-20)** — Python 3.11 conda 환경, CPU.
@@ -265,4 +290,5 @@ reasoning 수준을 Skill 에 지정할 것.
 **필수 항목은 전부 끝났습니다.** 파이프라인, 도킹 479개, 보고서 20쪽,
 새 clone 재생성, Solar Pro 4 재검증까지 측정으로 확인했습니다.
 
-남은 것은 선택 과제인 REINVENT4 확장과, 제출 후 BAZE 키 교체입니다.
+선택 과제인 REINVENT4 확장도 2026-12-20 에 실행해 보고서 10장에 넣었습니다.
+남은 것은 제출 후 BAZE 키 교체뿐입니다.

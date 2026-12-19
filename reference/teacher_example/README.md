@@ -1,6 +1,6 @@
 # 수업 예제 ZIP 분리 기록
 
-원본: `C:\Users\DS\DL\기말프로젝트_예제.zip` (2026-11-23 확인).
+원본: 수업에서 받은 `기말프로젝트_예제.zip` (2026-11-23 확인, 다른 PC).
 
 ZIP에는 `screen.py`, `predict.py`, Delaney solubility 학습 데이터, 그리고 예시
 `experiment/`·`report/`가 들어 있다. 이 저장소에는 예제의 **코드 구조와 검증

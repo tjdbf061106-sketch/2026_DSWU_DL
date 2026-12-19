@@ -27,7 +27,10 @@ import torch
 from admet_ai import ADMETModel
 
 
-DEFAULT_INPUT = Path(r"C:\Users\DS\DL\chembl_37_id_smiles\smiles.csv")
+# 기록된 측정은 다른 PC 에서 돌렸고 그때의 입력 경로가 기본값으로 박혀
+# 있었다. 그 경로는 이 저장소 어디에도 없다. 기본값을 저장소 기준 경로로
+# 두고, 없으면 --input 으로 받게 한다.
+DEFAULT_INPUT = Path(__file__).resolve().parents[1] / "data" / "chembl_37_id_smiles" / "smiles.csv"
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[1] / "experiment"
 
 

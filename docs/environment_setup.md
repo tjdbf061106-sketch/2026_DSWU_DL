@@ -12,16 +12,18 @@
 | 논리 코어 | 8 |
 | RAM | 7.7 GB |
 | GPU | Intel Iris Xe (내장) — **CUDA 사용 불가**, `nvidia-smi` 없음 |
-| 여유 디스크 | 약 51 GB |
+| 여유 디스크 | 19.8 GB / 210.3 GB (2026-12-20 실측) |
 | Python | 3.10.11 |
 | git / gh | 2.54.0 / 2.102.0 (`tjdbf061106-sketch` 로그인됨) |
 | Docker | **미설치** (PATH에 없음) |
 
-> **중요:** `docs/benchmark_admet_5core.md`와 `docs/benchmark_gnina_5core.md`의 실측값은
-> 다른 PC에서 측정한 것이다(`reference/teacher_example/README.md`의 원본 경로가
-> `C:\Users\DS\...`). 이 PC에서는 ADMET-AI와 GNINA를 아직 실행한 적이 없으므로,
-> 두 벤치마크 수치를 이 PC의 처리량으로 그대로 사용하지 않는다. 이 PC에서 실행할
-> 계획이면 같은 스크립트로 처리량을 **다시 측정**한다.
+> **중요:** `docs/benchmark_admet_5core.md`와 `docs/benchmark_gnina_5core.md`의
+> 처리량 수치는 **다른 PC에서 측정한 것**이므로 이 PC의 처리량으로 쓰지 않는다.
+> 보고서 3장도 그렇게 표시해 두었다.
+>
+> 그 뒤 실행 상황은 달라졌다. **ADMET-AI 는 이 PC에서 돌렸고**(1.4.0, 별도
+> 가상환경), **GNINA 는 이 PC가 아니라 Colab GPU에서 돌렸다**(v1.3.3). 어느
+> 쪽도 위 두 벤치마크 수치를 다시 잰 것은 아니다. 실행 결과는 6절에 있다.
 
 ## 2. 구성한 Python 환경
 
