@@ -9,6 +9,10 @@ description: Verify this project's screening artefacts are present and self-cons
 그 숫자가 저장소 안에서 앞뒤가 맞는지 확인하는 단계입니다.
 작성 지침은 `skill/SKILL.md`, 주장과 파일의 연결은 `skill/evidence_map.md`.
 
+**실행 모델은 `solar-pro4`, `reasoning_effort` 는 `max` 입니다.**
+`solar-mini-4.5` 는 검증한 게이트웨이에 없으므로 쓰지 마십시오.
+자세한 근거는 `skill/SKILL.md` 의 "실행 설정" 과 "모델 설정 검증".
+
 하나라도 어긋나면 **멈추고 무엇이 어긋났는지 보고합니다.** 고쳐 쓰거나
 그럴듯하게 메우지 않습니다.
 

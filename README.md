@@ -106,7 +106,7 @@ flowchart TB
 2. `scripts/07_screen_full_library.py` → `09_score_selectivity.py` → `10_predict_admet.py` → `11_applicability_domain.py`로 후보를 좁힙니다. 활성 모델은 `03_train_activity_model.py`입니다.
 3. 도킹은 `04_prepare_receptor.py` → `12_build_docking_set.py` → `17_dock_in_chunks.py` 순이며, Colab 노트북이 이 순서를 그대로 실행합니다. `21_check_gpu.py`가 GPU 실사용을 시간으로 재고, 통과해야 도킹이 시작됩니다.
 4. `20_compare_docking_scores.py`, `22_rank_with_docking.py`, `08_make_figures.py`로 집계와 그림을 만듭니다.
-5. `skill/SKILL.md`를 Solar Pro4에 주어 `report/final_report.md`를 쓰게 한 뒤, `scripts/16_build_report.py`로 DOCX를 만듭니다. 11pt와 쪽수 상한은 이 스크립트가 맡습니다.
+5. `skill/SKILL.md`를 **`solar-pro4`** 에 주어(`reasoning_effort` **`max`**) `report/final_report.md`를 쓰게 한 뒤, `scripts/16_build_report.py`로 DOCX를 만듭니다. 11pt와 쪽수 상한은 이 스크립트가 맡습니다. 모델·reasoning 지정 근거는 `skill/SKILL.md`의 "실행 설정"에 있고, `solar-mini-4.5`는 검증한 게이트웨이에 없어 쓰지 않습니다.
 6. `scripts/13_check_skill_references.py`로 Skill이 가리키는 파일이 모두 있는지 확인합니다.
 
 새 폴더에 clone한 뒤 4~6번을 다시 돌려 그림·집계·보고서가 그대로 재생성되는지 확인했습니다. 결과는 [docs/progress.md](docs/progress.md)에 있습니다.
