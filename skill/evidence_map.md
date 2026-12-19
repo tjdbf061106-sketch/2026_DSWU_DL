@@ -136,6 +136,12 @@ python -I scripts/13_check_skill_references.py
 | 생성 분자 검사 스크립트 | `scripts/25_evaluate_generated.py` | 완료 |
 | 비교 그림 생성 스크립트 | `scripts/26_figure_generated.py` | 완료 |
 | 실행 환경·prior 출처·막혔던 이유 | `docs/reinvent_run.md` | 완료 |
+| 씨앗 분자 4개 | `experiment/reinvent/mol2mol/seeds.smi` | 완료 |
+| Mol2Mol 생성 원본·씨앗별 Tanimoto | `experiment/reinvent/mol2mol/generated_raw.csv` | 완료 |
+| Mol2Mol 유효 1,647 · Ro5 1,424 · 뼈대 363 | `experiment/reinvent/mol2mol/generation_summary.json` | 완료 |
+| Mol2Mol 통과 1,077 (75.6%) | `experiment/reinvent/mol2mol/selectivity_summary.json`, `experiment/reinvent/mol2mol/selectivity_shortlist.csv` | 완료 |
+| Mol2Mol 적용 범위 밖 27.4% | `experiment/reinvent/mol2mol/final_candidates.csv`, `experiment/reinvent/mol2mol/applicability_summary.json` | 완료 |
+| 두 방식 + 라이브러리 비교 | `experiment/reinvent/comparison_summary.json` | 완료 |
 | 강화학습 모드 | — | **미실행** (보상 모델이 적용 범위 밖이라 보류) |
 
 ## 9. 재현

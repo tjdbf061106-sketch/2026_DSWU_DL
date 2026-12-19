@@ -16,5 +16,14 @@
   "best_selectivity": 2.492,
   "extrapolated_percent_shortlist": 93.3,
   "training_compounds_in_shortlist": 0
+ },
+ "seeded_mol2mol": {
+  "scored": 1424,
+  "eligible": 1077,
+  "eligible_percent": 75.632,
+  "mean_predicted_JAK1": 7.6355,
+  "best_selectivity": 3.337,
+  "extrapolated_percent_shortlist": 27.4,
+  "training_compounds_in_shortlist": 0
  }
 }

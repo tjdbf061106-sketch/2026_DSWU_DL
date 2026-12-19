@@ -52,8 +52,11 @@ def main() -> int:
                          .read_text(encoding="utf-8"))
     generated = json.loads((REPO / "experiment/reinvent/selectivity_summary.json")
                            .read_text(encoding="utf-8"))
+    seeded = json.loads((REPO / "experiment/reinvent/mol2mol/selectivity_summary.json")
+                        .read_text(encoding="utf-8"))
     lib_final = pd.read_csv(REPO / "experiment/screening_full/final_candidates.csv")
     gen_final = pd.read_csv(REPO / "experiment/reinvent/final_candidates.csv")
+    seed_final = pd.read_csv(REPO / "experiment/reinvent/mol2mol/final_candidates.csv")
 
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.6))
 
@@ -61,13 +64,14 @@ def main() -> int:
     ax = axes[0]
     for label, summary, colour in (
             ("ChEMBL 라이브러리", library, fig_mod.BLUE),
-            ("REINVENT 생성", generated, fig_mod.ORANGE)):
+            ("de novo 생성", generated, fig_mod.ORANGE),
+            ("씨앗 기반 Mol2Mol", seeded, fig_mod.AQUA)):
         centres, percent = density(summary["predicted_JAK1_histogram"])
         ax.plot(centres, percent, color=colour, linewidth=2, label=label)
     ax.axvline(7.0, color=fig_mod.INK_SOFT, linewidth=1, linestyle=(0, (4, 3)))
     ax.set_xlabel("예측 JAK1 pChEMBL   (점선 = 통과 기준 7.0)")
     ax.set_ylabel("해당 집합의 비율 (%)")
-    ax.set_title("생성 분자는 활성 쪽으로 가지 않았다")
+    ax.set_title("씨앗을 주면 활성 쪽으로 간다")
     ax.set_xlim(3.0, 10.0)
     ax.legend(loc="upper right")
     fig_mod.recede(ax)
@@ -76,15 +80,16 @@ def main() -> int:
     ax = axes[1]
     bins = np.linspace(0.0, 0.8, 33)
     for label, frame, colour in (
-            ("라이브러리 상위 2,000", lib_final, fig_mod.BLUE),
-            ("생성 상위 45", gen_final, fig_mod.ORANGE)):
+            ("라이브러리 2,000", lib_final, fig_mod.BLUE),
+            ("de novo 45", gen_final, fig_mod.ORANGE),
+            ("Mol2Mol 1,077", seed_final, fig_mod.AQUA)):
         values = frame["nearest_training_tanimoto"].to_numpy(dtype=float)
         ax.hist(values, bins=bins, color=colour, histtype="step", linewidth=2,
                 weights=np.full(len(values), 100 / len(values)), label=label)
     ax.axvline(0.40, color=fig_mod.INK_SOFT, linewidth=1, linestyle=(0, (4, 3)))
     ax.set_xlabel("학습 화합물과의 최대 Tanimoto   (점선 = 적용 범위 0.40)")
     ax.set_ylabel("해당 집합의 비율 (%)")
-    ax.set_title("둘 다 모델이 배운 영역 밖이다")
+    ax.set_title("씨앗 기반만 모델이 판단할 수 있는 영역에 있다")
     ax.legend(loc="upper right")
     fig_mod.recede(ax)
 
@@ -114,6 +119,18 @@ def main() -> int:
             "extrapolated_percent_shortlist": 93.3,
             "training_compounds_in_shortlist": 0,
         },
+    }
+    comparison["seeded_mol2mol"] = {
+        "scored": seeded["counts"]["scored"],
+        "eligible": seeded["counts"]["eligible"],
+        "eligible_percent": round(seeded["counts"]["eligible"]
+                                  / seeded["counts"]["scored"] * 100, 3),
+        "mean_predicted_JAK1": seeded["means"]["predicted_JAK1"],
+        "best_selectivity": round(seeded["shortlist_range"]["best_selectivity"], 3),
+        "extrapolated_percent_shortlist": round(
+            seed_final["extrapolated"].astype(bool).mean() * 100, 1),
+        "training_compounds_in_shortlist": int(
+            seed_final["in_training"].astype(bool).sum()),
     }
     out = REPO / "experiment/reinvent/comparison_summary.json"
     out.write_text(json.dumps(comparison, ensure_ascii=False, indent=1),

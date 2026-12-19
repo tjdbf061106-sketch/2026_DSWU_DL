@@ -1,0 +1,42 @@
+{
+  "computed_at_utc": "2026-12-19T17:04:17+00:00",
+  "method": "Tanimoto to the nearest training compound, Morgan radius 2 / 2048 bits -- the model's own features",
+  "near_threshold": 0.4,
+  "training_set": {
+    "file": "experiment/activity_data/JAK1_activities.csv",
+    "compounds": 10256
+  },
+  "slices": {
+    "top_100": {
+      "compounds": 100,
+      "median": 0.4461,
+      "p10": 0.2695,
+      "extrapolated": 34,
+      "extrapolated_percent": 34.0
+    },
+    "top_500": {
+      "compounds": 500,
+      "median": 0.4742,
+      "p10": 0.3038,
+      "extrapolated": 137,
+      "extrapolated_percent": 27.4
+    },
+    "all": {
+      "compounds": 1077,
+      "median": 0.4792,
+      "p10": 0.3299,
+      "extrapolated": 295,
+      "extrapolated_percent": 27.4
+    },
+    "admet_clear": null
+  },
+  "training_compounds_in_shortlist": {
+    "count": 0,
+    "percent": 0.0,
+    "in_top_100": 0,
+    "note": "recalled, not discovered -- report them apart from the novel candidates"
+  },
+  "retrospective_check": null,
+  "note": "A low similarity means the prediction is an extrapolation and should not be trusted on its own; it is not evidence the compound is inactive. Docking is the independent check.",
+  "output": "experiment/reinvent/mol2mol/final_candidates.csv"
+}

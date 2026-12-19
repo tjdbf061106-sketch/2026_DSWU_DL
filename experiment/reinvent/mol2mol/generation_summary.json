@@ -1,0 +1,24 @@
+{
+ "generated_at_utc": "2026-12-19T17:03:55+00:00",
+ "source": "experiment/reinvent/mol2mol/generated_raw.csv",
+ "counts": {
+  "read": 1647,
+  "invalid": 0,
+  "duplicate": 0,
+  "ro5_rejected": 223,
+  "pass": 1424
+ },
+ "validity_percent": 100.0,
+ "unique_percent": 100.0,
+ "ro5_pass_percent": 86.46,
+ "distinct_generic_scaffolds": 363,
+ "novelty": {
+  "checked": true,
+  "library_size": 1050446,
+  "already_in_library": 5,
+  "new_to_library": 1419,
+  "new_percent": 99.65
+ },
+ "max_ro5_violations": 1,
+ "seconds": 5.7
+}
