@@ -84,7 +84,7 @@ python -m venv .venv
 | ADMET-AI | **설치·실행 완료 (1.4.0)** | Docker 없이 pip로 설치했다. 의존성 충돌을 피해 별도 가상환경 `.venv-admet`으로 분리했다. 후보 2,000개 예측 완료 |
 | GNINA | **실행 완료 (v1.3.3)** | 이 PC는 CUDA가 없어 Docker Desktop을 설치해도 GPU를 못 쓴다. **Colab에서 바이너리로 실행**했다. 479개를 16.5시간, 24묶음으로 나눠 처리 |
 | 질병·타겟·PDB | **확정** | 류마티스 관절염 · JAK1 · 안티타겟 JAK2 · PDB 6N7A 체인 B ([target_selection.md](target_selection.md)) |
-| REINVENT4 | **미설치·미실행** | 소스 ZIP은 있으나 CPU 전용 환경의 학습·생성 비용을 검증하지 못했다. 결과를 만들어 쓰지 않았다 |
+| REINVENT4 | **설치·실행 완료 (4.8.24)** | 별도 conda 환경(Python 3.11)에 설치. CPU 로 분자 5,000개 생성에 75초. 강화학습 모드는 돌리지 않았다 — `docs/reinvent_run.md` |
 
 Docker를 설치하지 않은 것은 회피가 아니라 **자원 판단**이다. GNINA의 CNN 채점은
 GPU에서 의미 있게 빨라지는데(같은 분자 GPU 30.6초 대 CPU 104.0초, 3.40배) 이 PC에는

@@ -18,12 +18,14 @@
 | ADMET | ADMET-AI 1.4.0 | 절대 임계값 대신 **승인 약물 90백분위**로 보정 ([admet_calibration.md](admet_calibration.md)) |
 | 도킹 | GNINA v1.3.3, CNNscore | 479개(대조군 79 + 후보 400) |
 | 순위화 | 예측 JAK1 ≥ 7.0 + 선택성 순 → 도킹 교차 | 두 방법 모두 통과 4개 |
-| 보고서 | Solar Pro 4 + `skill/` | 19쪽, 본문 11pt |
+| 보고서 | Solar Pro 4 + `skill/` | 20쪽, 본문 11pt |
 
 ## 쓰지 않기로 한 것
 
-- **REINVENT4 — 미실행.** 소스는 준비했으나 CPU 전용 환경에서 학습·생성 비용을
-  검증하지 못했다. 결과를 만들어 쓰지 않았다.
+- **REINVENT4 강화학습 — 미실행.** 생성(sampling)은 2026-12-20 에 CPU 로 돌렸고
+  결과는 보고서 10장에 있다. 돌리지 않은 것은 강화학습 모드다. 보상으로 쓸
+  JAK1·JAK2 모델이 상위 후보의 93%에서 적용 범위 밖이라, 모델의 오차 쪽으로
+  최적화될 수 있다. `docs/reinvent_run.md` 참고.
 - **메시지 전달 GNN — 학습은 했으나 스크리닝에 미사용.** JAK1은 9배를 써서 RMSE
   0.4%, JAK2는 15배를 써서 2.8% 줄였다. 이득이 비용에 못 미쳐 지문 MLP로 돌렸다.
 - **CNNaffinity·minimizedAffinity — 미채택.** 대조군 AUC 0.711·0.625로 거의 가르지

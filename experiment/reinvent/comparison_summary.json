@@ -1,0 +1,20 @@
+{
+ "library": {
+  "scored": 1050446,
+  "eligible": 33959,
+  "eligible_percent": 3.233,
+  "mean_predicted_JAK1": 5.1438,
+  "best_selectivity": 3.818,
+  "extrapolated_percent_shortlist": 81.0,
+  "training_compounds_in_shortlist": 236
+ },
+ "generated": {
+  "scored": 4477,
+  "eligible": 45,
+  "eligible_percent": 1.005,
+  "mean_predicted_JAK1": 4.5908,
+  "best_selectivity": 2.492,
+  "extrapolated_percent_shortlist": 93.3,
+  "training_compounds_in_shortlist": 0
+ }
+}

@@ -12,7 +12,7 @@
 
 - ChEMBL에서 확보한 화합물을 정리하고 AI 기반 활성 예측, 물성 및 ADMET 예측, GNINA 도킹으로 후보를 좁혔습니다.
 - 각 단계의 입력, 설정, 모델 버전, 원본 결과 및 탈락 기준을 보존합니다.
-- 최종 보고서는 **Solar Pro4**가 작성하며, 본문 11pt·최대 20페이지 규격을 지킵니다 (Word 실측 19쪽).
+- 최종 보고서는 **Solar Pro4**가 작성하며, 본문 11pt·최대 20페이지 규격을 지킵니다 (Word 실측 20쪽).
 - 모델 예측은 실험적 약효나 임상 효능의 확정값이 아님을 명확히 합니다.
 
 ## 제출 구조
@@ -67,7 +67,7 @@ flowchart TB
     class missing_evidence danger
 ```
 
-모든 단계를 반드시 수행할 필요는 없습니다. 선택하지 않은 단계와 그 이유, 실행 실패와 한계도 `experiment/` 및 보고서에 남겼습니다. 도킹은 선택 단계였으나 **실행했습니다.** REINVENT를 통한 화학 공간 확장은 **실행하지 않았고**, 소스만 준비된 미실행 상태입니다.
+모든 단계를 반드시 수행할 필요는 없습니다. 선택하지 않은 단계와 그 이유, 실행 실패와 한계도 `experiment/` 및 보고서에 남겼습니다. 선택 단계였던 도킹과 REINVENT4 화학 공간 확장은 **둘 다 실행했습니다.** REINVENT4 의 강화학습 모드만 돌리지 않았고, 그 이유는 [docs/reinvent_run.md](docs/reinvent_run.md)에 있습니다.
 
 ## 실행 결과
 
@@ -79,6 +79,8 @@ flowchart TB
 | 예측 JAK1 ≥ 7.0 + 선택성 순 → 최종 후보 | 2,000 |
 | GNINA 도킹 (대조군 79 + 후보 400) | 479 |
 | 리간드 모델과 도킹을 **모두** 통과 | 4 |
+
+REINVENT4 로 따로 생성한 분자 5,000개는 같은 필터를 거쳐 4,477개가 남았고, 그중 예측 JAK1 ≥ 7.0 을 넘긴 것은 45개였습니다. 라이브러리와 겹치는 구조는 1개뿐이지만 통과율은 라이브러리의 3분의 1입니다.
 
 최종 후보 2,000개 중 236개(11.8%)는 학습에 쓴 화합물이고 81%는 모델 적용 범위 밖입니다. 도킹은 대조군을 갈랐지만(AUC 0.911) 리간드 모델 순위와의 상관은 +0.019로 사실상 무관했습니다. 따라서 순위표는 결과가 아니라 **가설**입니다. 근거와 한계는 [report/final_report.md](report/final_report.md) 7·9·10장에 있습니다.
 
@@ -95,6 +97,7 @@ flowchart TB
 | `experiment/docking/docking_scores_partial.csv` | 도킹 479개의 네 가지 점수 |
 | `experiment/docking/redock_KEV_result.json` | 재도킹 검증 (RMSD 0.316 Å 통과) |
 | `experiment/docking/candidates_ranked_by_docking.csv` | CNNscore 기준 후보 재정렬 |
+| `experiment/reinvent/` | 생성 분자와 같은 기준으로 재평가한 결과 |
 | `experiment/figures/` | Matplotlib 그림 11개 |
 | `experiment/run_environment.json` | 이 PC의 실측 자원 (CPU 8논리/4물리, RAM 7.72GB, CUDA 없음, Docker 없음) |
 
@@ -106,10 +109,11 @@ flowchart TB
 2. `scripts/07_screen_full_library.py` → `09_score_selectivity.py` → `10_predict_admet.py` → `11_applicability_domain.py`로 후보를 좁힙니다. 활성 모델은 `03_train_activity_model.py`입니다.
 3. 도킹은 `04_prepare_receptor.py` → `12_build_docking_set.py` → `17_dock_in_chunks.py` 순이며, Colab 노트북이 이 순서를 그대로 실행합니다. `21_check_gpu.py`가 GPU 실사용을 시간으로 재고, 통과해야 도킹이 시작됩니다.
 4. `20_compare_docking_scores.py`, `22_rank_with_docking.py`, `08_make_figures.py`로 집계와 그림을 만듭니다.
-5. `skill/SKILL.md`를 **`solar-pro4`** 에 주어(`reasoning_effort` **`max`**) `report/final_report.md`를 쓰게 한 뒤, `scripts/16_build_report.py`로 DOCX를 만듭니다. 11pt와 쪽수 상한은 이 스크립트가 맡습니다. 모델·reasoning 지정 근거는 `skill/SKILL.md`의 "실행 설정"에 있고, `solar-mini-4.5`는 검증한 게이트웨이에 없어 쓰지 않습니다.
-6. `scripts/13_check_skill_references.py`로 Skill이 가리키는 파일이 모두 있는지 확인합니다.
+5. 화학 공간 확장은 `25_evaluate_generated.py` → `09_score_selectivity.py` → `11_applicability_domain.py` → `26_figure_generated.py` 순입니다. REINVENT4 실행 환경은 [docs/reinvent_run.md](docs/reinvent_run.md)에 있습니다.
+6. `skill/SKILL.md`를 **`solar-pro4`** 에 주어(`reasoning_effort` **`max`**) `report/final_report.md`를 쓰게 한 뒤, `scripts/16_build_report.py`로 DOCX를 만듭니다. 11pt와 쪽수 상한은 이 스크립트가 맡습니다. 모델·reasoning 지정 근거는 `skill/SKILL.md`의 "실행 설정"에 있고, `solar-mini-4.5`는 검증한 게이트웨이에 없어 쓰지 않습니다.
+7. `scripts/13_check_skill_references.py`로 Skill이 가리키는 파일이 모두 있는지 확인합니다.
 
-새 폴더에 clone한 뒤 4~6번을 다시 돌려 그림·집계·보고서가 그대로 재생성되는지 확인했습니다. 결과는 [docs/progress.md](docs/progress.md)에 있습니다.
+새 폴더에 clone한 뒤 4~7번을 다시 돌려 그림·집계·보고서가 그대로 재생성되는지 확인했습니다. 결과는 [docs/progress.md](docs/progress.md)에 있습니다.
 
 ## 제출 전 확인
 
@@ -117,7 +121,7 @@ flowchart TB
 - [x] 원자료와 전처리 규칙, 모델 버전, 시드, 필터 기준을 재현할 수 있다.
 - [x] 후보 축소 과정의 실제 결과와 그림·표가 `experiment/`에 있다.
 - [x] `skill/`만 읽고도 Solar Pro4가 증거 파일을 찾아 보고서를 작성할 수 있다 (Solar Pro 4로 2회 재검증, [docs/progress.md](docs/progress.md)).
-- [x] 최종 보고서는 11pt 본문, 20페이지 이하이며 예측과 실험적 사실을 구분한다 (Word 실측 **19쪽**, 표 글자 크기 방침은 [report/README.md](report/README.md)).
+- [x] 최종 보고서는 11pt 본문, 20페이지 이하이며 예측과 실험적 사실을 구분한다 (Word 실측 **20쪽**, 표 글자 크기 방침은 [report/README.md](report/README.md)).
 
 ## 보안 및 대용량 파일
 

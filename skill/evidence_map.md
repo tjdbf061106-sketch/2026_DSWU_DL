@@ -121,7 +121,24 @@ python -I scripts/13_check_skill_references.py
 > `rank_agreement_spearman` 이 +0.019 로 둘은 사실상 무관합니다. 둘을
 > 평균 내거나 하나로 합친 점수를 만들지 마십시오. 단위가 다릅니다.
 
-## 8. 재현
+## 8. 화학 공간 확장 (REINVENT4)
+
+| 보고서 주장 | 근거 파일 | 상태 |
+|---|---|---|
+| 생성 개수·유효율·중복·Ro5 통과 | `experiment/reinvent/generation_summary.json` | 완료 |
+| 라이브러리와 겹치는 구조 1개 | `experiment/reinvent/generation_summary.json` | 완료 |
+| 생성 분자 원본 SMILES | `experiment/reinvent/generated_raw.csv` | 완료 |
+| 재평가에 넣은 후보 4,477개 | `experiment/reinvent/generated_candidates.csv` | 완료 |
+| 예측 JAK1 ≥ 7.0 통과 45개 | `experiment/reinvent/selectivity_summary.json`, `experiment/reinvent/selectivity_shortlist.csv` | 완료 |
+| 적용 범위 밖 93.3% | `experiment/reinvent/final_candidates.csv` | 완료 |
+| 라이브러리와의 비교 수치 | `experiment/reinvent/comparison_summary.json` | 완료 |
+| 비교 그림 | `experiment/figures/reinvent_comparison.png` | 완료 |
+| 생성 분자 검사 스크립트 | `scripts/25_evaluate_generated.py` | 완료 |
+| 비교 그림 생성 스크립트 | `scripts/26_figure_generated.py` | 완료 |
+| 실행 환경·prior 출처·막혔던 이유 | `docs/reinvent_run.md` | 완료 |
+| 강화학습 모드 | — | **미실행** (보상 모델이 적용 범위 밖이라 보류) |
+
+## 9. 재현
 
 | 보고서 주장 | 근거 파일 | 상태 |
 |---|---|---|

@@ -1,0 +1,24 @@
+{
+ "generated_at_utc": "2026-12-19T15:35:11+00:00",
+ "source": "experiment/reinvent/generated_raw.csv",
+ "counts": {
+  "read": 4875,
+  "invalid": 0,
+  "duplicate": 0,
+  "ro5_rejected": 398,
+  "pass": 4477
+ },
+ "validity_percent": 100.0,
+ "unique_percent": 100.0,
+ "ro5_pass_percent": 91.84,
+ "distinct_generic_scaffolds": 2199,
+ "novelty": {
+  "checked": true,
+  "library_size": 1050446,
+  "already_in_library": 1,
+  "new_to_library": 4476,
+  "new_percent": 99.98
+ },
+ "max_ro5_violations": 1,
+ "seconds": 14.2
+}

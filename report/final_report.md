@@ -294,7 +294,40 @@ GNINA는 포즈마다 네 숫자를 내는데 서로 일치하지 않는다. 대
 
 근거: `experiment/screening_full/final_candidates.csv`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/applicability_summary.json`, `experiment/docking/candidates_ranked_by_docking.csv`, `experiment/docking/docking_rank_summary.json`, `experiment/figures/top_candidates.png`, `experiment/figures/rank_vs_docking.png`.
 
-## 10. 한계와 다음 검증 단계
+## 10. 화학 공간 확장 — REINVENT4 생성과 재평가
+
+스크리닝은 ChEMBL에 있는 분자만 본다. 확장이 쓸모 있었는지는 만든 개수가 아니라 **같은 기준을 통과하는지**로 갈리므로, 생성 분자를 앞 장들이 쓴 스크립트에 그대로 넣었다.
+
+REINVENT4 4.8.24를 PubChem de novo prior로 돌렸다. prior는 Zenodo 공개본이고 MD5가 배포 문서의 값과 일치한다. GPU 없이 CPU만으로 5,000개 생성에 **75초** 걸렸다.
+
+| 단계 | 남은 개수 | 적용한 기준 |
+|---|---:|---|
+| 생성 요청 | 5,000 | seed 13 |
+| 유효·고유 SMILES | 4,875 | RDKit 파싱 + 중복 제거 |
+| Ro5 통과 | 4,477 | 위반 1개 이하 — 4장과 동일 |
+| 예측 JAK1 ≥ 7.0 | 45 | 5.4와 동일한 모델·기준 |
+| 적용 범위 안 | 3 | Tanimoto ≥ 0.40 — 7.1과 동일 |
+
+구조는 새롭다. 대표 화합물 1,050,446개와 대조했을 때 겹치는 것은 **1개**뿐이었고, 통과한 4,477개의 고리 뼈대는 2,199종이었다. 그러나 새로운 것과 쓸 만한 것은 다르다.
+
+| 비교 항목 | ChEMBL 라이브러리 | REINVENT 생성 |
+|---|---:|---:|
+| 채점한 분자 | 1,050,446 | 4,477 |
+| 예측 JAK1 ≥ 7.0 비율 | 3.23% | 1.01% |
+| 평균 예측 JAK1 | 5.14 | 4.59 |
+| 최고 예측 선택성 | 3.82 | 2.49 |
+| 상위 후보 중 적용 범위 밖 | 81.0% | 93.3% |
+| 상위 후보 중 학습 화합물 | 236개 (11.8%) | 0개 |
+
+![왼쪽 — 생성 분자의 예측 활성 분포는 라이브러리보다 왼쪽에 있다. 오른쪽 — 두 상위 후보 집합 모두 적용 범위 밖이다](../experiment/figures/reinvent_comparison.png)
+
+읽을 점이 둘이다. prior는 PubChem을 배웠을 뿐 JAK1을 모르므로 활성 쪽으로 갈 이유가 없고, 통과율이 라이브러리의 3분의 1인 것은 그 결과다. 반면 학습 화합물 혼입이 0개라는 것은 7.2에서 본 회수 문제가 생성 경로에는 없다는 뜻이다.
+
+다음 단계는 강화학습 모드에 JAK1 활성과 JAK2 선택성을 보상으로 거는 것이다. 돌리지 않았다. 보상으로 쓸 모델이 상위 후보의 93%에서 적용 범위 밖이라, 그 상태로 최적화하면 모델의 오차를 향해 분자를 끌고 갈 수 있다.
+
+근거: `experiment/reinvent/` (생성·채점·비교 JSON과 최종 후보), `scripts/25_evaluate_generated.py`, `scripts/26_figure_generated.py`, `docs/reinvent_run.md`.
+
+## 11. 한계와 다음 검증 단계
 
 이 보고서의 모든 예측값은 실험·임상 검증 결과가 아니다. 경고나 점수는 들여다볼 화합물을 가리키는 것이지, 위험하거나 효능이 입증된 화합물을 가리키는 것이 아니다.
 
@@ -304,11 +337,9 @@ ADMET 기준에도 한계가 있다. 참조 집단이 DrugBank 승인 약물 전
 
 **도킹 479개는 끝났지만 그것이 검증의 끝은 아니다.** CNNscore는 이 수용체에서 대조군을 가르는 것이 확인된 점수이지 결합 상수가 아니고, 9.2의 네 화합물도 세포 수준 실험 없이는 가설이다. 다음 단계는 그 네 개와 리간드 모델 상위권 일부를 함께 JAK1 효소 활성 분석에 걸어, 두 방법 중 어느 쪽이 맞았는지를 실측으로 가르는 것이다.
 
-선택지로 REINVENT4를 통한 화학 공간 확장이 남아 있다. 소스는 준비되어 있으나 CPU 비용이 미검증 상태다. 사용 여부는 결정되지 않았다.
-
 근거: `docs/admet_calibration.md`, `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`, `docs/progress.md`, `docs/environment_setup.md`, `notebooks/docking_colab.ipynb`, `experiment/benchmark_admet_5core_metadata.json`, `experiment/benchmark_gnina_5core_metadata.json`.
 
-## 11. 참고문헌
+## 12. 참고문헌
 
 괄호 안은 이 보고서에서 쓴 곳이다.
 
@@ -324,9 +355,10 @@ ADMET 기준에도 한계가 있다. 참조 집단이 DrugBank 승인 약물 전
 | 8 | Rogers D, Hahn M. Extended-connectivity fingerprints. *J Chem Inf Model* 2010;50:742. 10.1021/ci100050t (5장 Morgan 지문) |
 | 9 | Bemis GW, Murcko MA. The properties of known drugs. 1. *J Med Chem* 1996;39:2887. 10.1021/jm9602928 (4장 골격, 5장 분할) |
 | 10 | Lipinski CA, et al. *Adv Drug Deliv Rev* 2001;46:3. 10.1016/S0169-409X(00)00129-0 (4장 Ro5) |
-| 11 | Delaney JS. ESOL. *J Chem Inf Comput Sci* 2004;44:1000. 10.1021/ci034243x (5.1 용해도 학습 데이터) |
+| 11 | Loeffler HH, et al. Reinvent 4: Modern AI-driven generative molecule design. *J Cheminform* 2024;16:20. 10.1186/s13321-024-00812-5 (10장, v4.8.24 사용) |
+| 12 | Delaney JS. ESOL. *J Chem Inf Comput Sci* 2004;44:1000. 10.1021/ci034243x (5.1 용해도 학습 데이터) |
 
-소프트웨어·자원: RDKit, PyTorch 2.14.1, RCSB PDB 6N7A, UniProt P23458, Open Targets MONDO_0008383. 내려받은 파일의 SHA-256 은 `experiment/inputs_manifest.csv` 에 있다.
+소프트웨어·자원: RDKit, PyTorch 2.14.1, RCSB PDB 6N7A, UniProt P23458, Open Targets MONDO_0008383, REINVENT4 PubChem prior (Zenodo 10.5281/zenodo.15641296). 내려받은 파일의 SHA-256 은 `experiment/inputs_manifest.csv` 에 있다.
 
 ---
 

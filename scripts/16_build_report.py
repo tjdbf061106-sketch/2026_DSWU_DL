@@ -28,8 +28,9 @@ BODY_PT = 11.0          # 과제 요구
 LATIN_FONT = "Calibri"
 HANGUL_FONT = "맑은 고딕"
 CONTENT_CM = 16.0       # A4 너비에서 좌우 여백을 뺀 값
-FIGURE_CM = 14.0        # 그림 폭. 본문 폭보다 좁게 둔다 — 그림 10장이
-                        # 104.7cm 를 차지해 16cm 로 두면 20쪽을 넘는다.
+FIGURE_CM = 13.2        # 그림 폭. 본문 폭보다 좁게 둔다 — 그림 11장의
+                        # 높이 합이 본문 폭 16cm 기준 110cm 가 넘어, 그대로
+                        # 두면 상한 20쪽을 넘긴다.
 INK_SOFT = RGBColor(0x66, 0x66, 0x66)
 
 if hasattr(sys.stdout, "reconfigure"):
