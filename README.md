@@ -4,15 +4,15 @@
 >
 > 수업 파이프라인을 반영한 실행 준비 문서는 [docs/final_project_preparation.md](docs/final_project_preparation.md)에 있습니다. 수업 예제 결과는 실제 결과와 분리되어 있으며, 보고서 검증 Skill은 [skill/screening-report/SKILL.md](skill/screening-report/SKILL.md)입니다.
 
-딥러닝/AI 모델을 이용해 화합물 후보를 단계적으로 평가하고, **실제 계산 결과**에 근거해 신약 후보를 우선순위화하는 기말 프로젝트용 저장소입니다. 이 저장소는 Solar Pro4가 `skill/`의 지침과 `experiment/`의 증거 파일을 읽어 최종 보고서를 재현할 수 있도록 설계합니다.
+딥러닝/AI 모델로 **류마티스 관절염 JAK1** 억제 후보를 가상 스크리닝한 기말 프로젝트 저장소입니다. ChEMBL 화합물을 활성 예측·ADMET·GNINA 도킹으로 좁혔고, 최종 보고서는 Solar Pro4가 `skill/`의 지침과 `experiment/`의 증거 파일을 읽어 작성합니다.
 
-> 현재는 제출용 골격 단계입니다. 질병·타겟·PDB 구조·모델·필터 기준이 확정되기 전에는 예측 수치나 최종 후보를 기록하지 않습니다.
+> **스크리닝부터 도킹까지 실행을 마쳤습니다.** 단계별 진행과 측정 기록은 [docs/progress.md](docs/progress.md)에 있습니다. 모든 수치는 예측값이며 실험·임상 검증 결과가 아닙니다.
 
 ## 프로젝트 목적
 
-- ChEMBL 등에서 확보한 화합물을 정리하고 AI 기반 활성 예측, 물성 및 ADMET 예측, 필요 시 GNINA 도킹으로 후보를 좁힙니다.
+- ChEMBL에서 확보한 화합물을 정리하고 AI 기반 활성 예측, 물성 및 ADMET 예측, GNINA 도킹으로 후보를 좁혔습니다.
 - 각 단계의 입력, 설정, 모델 버전, 원본 결과 및 탈락 기준을 보존합니다.
-- 최종 보고서는 **Solar Pro4**가 작성하며, 본문은 11pt, 최대 20페이지로 제한합니다.
+- 최종 보고서는 **Solar Pro4**가 작성하며, 본문 11pt·최대 20페이지 규격을 지킵니다 (Word 실측 19쪽).
 - 모델 예측은 실험적 약효나 임상 효능의 확정값이 아님을 명확히 합니다.
 
 ## 제출 구조
@@ -22,7 +22,8 @@
 ├── configs/       # 타겟·모델·경로·시드·필터 설정 템플릿
 ├── docs/          # 요구사항, 계획 및 의사결정 기록
 ├── experiment/    # 실제 실행의 입력 목록, 결과 CSV, 도표, 메타데이터
-├── report/        # Solar Pro4가 작성한 최종 PDF 또는 DOCX
+├── notebooks/     # Colab 도킹 노트북 (CUDA 없는 PC를 대신한 실행 경로)
+├── report/        # Solar Pro4가 작성한 최종 DOCX와 그 원본 마크다운
 ├── reference/     # 수업 예제와 실제 결과를 분리해 설명하는 참고 기록
 ├── scripts/       # 전처리·예측·통합·시각화 실행 코드
 ├── skill/         # Solar Pro4 보고서 생성을 위한 지침과 증거 연결표
@@ -33,7 +34,7 @@
 
 `experiment/`, `skill/`, `report/`는 과제의 필수 제출 폴더입니다. 각 역할과 산출물은 [docs/project_requirements.md](docs/project_requirements.md)에 정리했습니다.
 
-## 예정 파이프라인
+## 실행한 파이프라인
 
 ```mermaid
 flowchart TB
@@ -66,44 +67,57 @@ flowchart TB
     class missing_evidence danger
 ```
 
-모든 단계를 반드시 수행할 필요는 없습니다. 선택하지 않은 단계와 그 이유, 실행 실패와 한계도 `experiment/` 및 보고서에 남깁니다.
+모든 단계를 반드시 수행할 필요는 없습니다. 선택하지 않은 단계와 그 이유, 실행 실패와 한계도 `experiment/` 및 보고서에 남겼습니다. 도킹은 선택 단계였으나 **실행했습니다.** REINVENT를 통한 화학 공간 확장은 **실행하지 않았고**, 소스만 준비된 미실행 상태입니다.
 
-## 시작 순서
+## 실행 결과
 
-1. `powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1`로 실행 환경을 만들고 `scripts/check_environment.py`로 자원·입력을 확인합니다.
-2. [docs/project_plan.md](docs/project_plan.md)의 미확정 항목(질병, 타겟, PDB 구조, 계산 자원)을 결정합니다.
-3. `configs/project.template.yaml`을 `configs/project.local.yaml`로 복사하고 실제 경로·시드·임계값을 입력합니다. `project.local.yaml`은 Git에 올리지 않습니다.
-4. 원자료의 출처, 추출일, 라이선스와 범위를 `experiment/inputs_manifest.csv`에 기록합니다.
-5. 작은 샘플로 스크립트를 검증한 뒤, 실제 결과를 `experiment/`에 보존합니다.
-6. `skill/SKILL.md`를 Solar Pro4에 제공해 `report/final_report.docx` 또는 `report/final_report.pdf`를 생성합니다.
+| 단계 | 남은 수 |
+|---|---:|
+| 입력 (ChEMBL 37) | 2,897,819 |
+| Ro5 통과 | 2,502,039 |
+| 골격 대표 | 1,050,446 |
+| 예측 JAK1 ≥ 7.0 + 선택성 순 → 최종 후보 | 2,000 |
+| GNINA 도킹 (대조군 79 + 후보 400) | 479 |
+| 리간드 모델과 도킹을 **모두** 통과 | 4 |
 
-## 실제 실행 후 보존할 파일
+최종 후보 2,000개 중 236개(11.8%)는 학습에 쓴 화합물이고 81%는 모델 적용 범위 밖입니다. 도킹은 대조군을 갈랐지만(AUC 0.911) 리간드 모델 순위와의 상관은 +0.019로 사실상 무관했습니다. 따라서 순위표는 결과가 아니라 **가설**입니다. 근거와 한계는 [report/final_report.md](report/final_report.md) 7·9·10장에 있습니다.
+
+## 주요 산출물
 
 | 경로 | 내용 |
 |---|---|
-| `experiment/inputs_manifest.csv` | 원본 데이터 출처·버전·검색 조건·포함 수 |
-| `experiment/screening_results.csv` | 분자별 예측값과 모델·실행 식별자 |
+| `experiment/inputs_manifest.csv` | 원본 데이터 출처·버전·검색 조건·SHA-256 |
 | `experiment/filtering_summary.csv` | 각 필터 전후의 후보 수와 탈락 기준 |
-| `experiment/candidate_ranking.csv` | 최종 후보 순위와 선정 근거 |
-| `experiment/figures/` | Matplotlib로 생성한 보고서용 그림 |
-| `experiment/run_metadata.json` | 환경, 모델 버전, 시드, 명령, 설정 파일 해시 |
+| `experiment/screening_full/final_candidates.csv` | 최종 후보 2,000개와 예측값 |
+| `experiment/screening_full/admet_predictions.csv` | ADMET-AI 1.4.0 예측 (보정 기준은 [docs/admet_calibration.md](docs/admet_calibration.md)) |
+| `experiment/screening_full/applicability_summary.json` | 적용 범위·학습 화합물 혼입 집계 |
+| `experiment/activity_model/` | JAK1·JAK2 활성 모델 요약과 성능 |
+| `experiment/docking/docking_scores_partial.csv` | 도킹 479개의 네 가지 점수 |
+| `experiment/docking/redock_KEV_result.json` | 재도킹 검증 (RMSD 0.316 Å 통과) |
+| `experiment/docking/candidates_ranked_by_docking.csv` | CNNscore 기준 후보 재정렬 |
+| `experiment/figures/` | Matplotlib 그림 11개 |
+| `experiment/run_environment.json` | 이 PC의 실측 자원 (CPU 8논리/4물리, RAM 7.72GB, CUDA 없음, Docker 없음) |
 
-파일은 실제 실행에서 생성합니다. 골격 단계에서는 빈 파일이나 임의의 점수로 채우지 않습니다.
+벤치마크 두 건([ADMET-AI 5코어](docs/benchmark_admet_5core.md), [GNINA 단일 리간드](docs/benchmark_gnina_5core.md))은 **다른 PC**에서 측정한 속도값이며 후보 선별 결과가 아닙니다. 도킹은 CUDA가 없는 이 PC 대신 **Colab T4/CPU**에서 16.5시간에 걸쳐 돌렸습니다([notebooks/docking_colab.ipynb](notebooks/docking_colab.ipynb)).
 
-현재 기록된 실제 실행은 다음과 같습니다.
+## 재현 순서
 
-- **라이브러리 스크리닝 `w13_screening_512_rep2`** (2026-12-15, 이 PC): ChEMBL 37 전체 2,897,819행 → 512 표본 → Ro5 통과 453 → 골격 442종 → 대표 449 → 용해도 통과 124. 단계별 수는 `experiment/filtering_summary.csv`, 후보별 판정은 `experiment/screening/audit.csv`에 있습니다. 골격당 1개 설정으로 재실행하면 수업 예제의 검산값(대표 442개, 앞 3개 ID `CHEMBL496737`·`CHEMBL5289226`·`CHEMBL1989550`)과 일치합니다.
-- [ADMET-AI 5코어 처리량 벤치마크](docs/benchmark_admet_5core.md)와 [GNINA 단일 리간드 벤치마크](docs/benchmark_gnina_5core.md): **다른 PC**에서 측정한 속도 측정값이며 후보 선별 결과가 아닙니다.
+1. `powershell -ExecutionPolicy Bypass -File scripts\setup_env.ps1`로 환경을 만들고 `scripts/check_environment.py`로 자원을 확인합니다.
+2. `scripts/07_screen_full_library.py` → `09_score_selectivity.py` → `10_predict_admet.py` → `11_applicability_domain.py`로 후보를 좁힙니다. 활성 모델은 `03_train_activity_model.py`입니다.
+3. 도킹은 `04_prepare_receptor.py` → `12_build_docking_set.py` → `17_dock_in_chunks.py` 순이며, Colab 노트북이 이 순서를 그대로 실행합니다. `21_check_gpu.py`가 GPU 실사용을 시간으로 재고, 통과해야 도킹이 시작됩니다.
+4. `20_compare_docking_scores.py`, `22_rank_with_docking.py`, `08_make_figures.py`로 집계와 그림을 만듭니다.
+5. `skill/SKILL.md`를 Solar Pro4에 주어 `report/final_report.md`를 쓰게 한 뒤, `scripts/16_build_report.py`로 DOCX를 만듭니다. 11pt와 쪽수 상한은 이 스크립트가 맡습니다.
+6. `scripts/13_check_skill_references.py`로 Skill이 가리키는 파일이 모두 있는지 확인합니다.
 
-아직 타겟 활성 예측, ADMET 예측, 도킹은 실행하지 않았습니다. 따라서 현재 124개는 **용해도 기준만 통과한 집합**이며 신약 후보 순위가 아닙니다.
+새 폴더에 clone한 뒤 4~6번을 다시 돌려 그림·집계·보고서가 그대로 재생성되는지 확인했습니다. 결과는 [docs/progress.md](docs/progress.md)에 있습니다.
 
 ## 제출 전 확인
 
-- [ ] 질병·타겟 단백질·PDB 구조와 선정 이유가 기록되어 있다.
-- [ ] 원자료와 전처리 규칙, 모델 버전, 시드, 필터 기준을 재현할 수 있다.
-- [ ] 후보 축소 과정의 실제 결과와 그림·표가 `experiment/`에 있다.
-- [ ] `skill/`만 읽고도 Solar Pro4가 증거 파일을 찾아 보고서를 작성할 수 있다.
-- [ ] 최종 보고서는 11pt 본문, 20페이지 이하이며 예측과 실험적 사실을 구분한다.
+- [x] 질병·타겟 단백질·PDB 구조와 선정 이유가 기록되어 있다 ([docs/target_selection.md](docs/target_selection.md), [docs/receptor_preparation.md](docs/receptor_preparation.md)).
+- [x] 원자료와 전처리 규칙, 모델 버전, 시드, 필터 기준을 재현할 수 있다.
+- [x] 후보 축소 과정의 실제 결과와 그림·표가 `experiment/`에 있다.
+- [x] `skill/`만 읽고도 Solar Pro4가 증거 파일을 찾아 보고서를 작성할 수 있다 (Solar Pro 4로 2회 재검증, [docs/progress.md](docs/progress.md)).
+- [x] 최종 보고서는 11pt 본문, 20페이지 이하이며 예측과 실험적 사실을 구분한다 (Word 실측 **19쪽**, 표 글자 크기 방침은 [report/README.md](report/README.md)).
 
 ## 보안 및 대용량 파일
 
