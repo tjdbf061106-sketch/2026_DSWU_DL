@@ -48,6 +48,9 @@ configs/*.local.yaml
 /기말프로젝트_*.md
 /기말프로젝트_*.pdf
 
+# Working instructions handed to the agent, not part of the submission
+/제출전_*.md
+
 # BAZE gateway credentials — the key lives in the BAZE_API_KEY environment
 # variable, never in a file the repository tracks.
 .baze/
