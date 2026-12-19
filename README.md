@@ -98,7 +98,7 @@ REINVENT4 로 따로 생성한 분자 5,000개는 같은 필터를 거쳐 4,477�
 | `experiment/docking/redock_KEV_result.json` | 재도킹 검증 (RMSD 0.316 Å 통과) |
 | `experiment/docking/candidates_ranked_by_docking.csv` | CNNscore 기준 후보 재정렬 |
 | `experiment/reinvent/` | 생성 분자와 같은 기준으로 재평가한 결과 |
-| `experiment/figures/` | Matplotlib 그림 11개 |
+| `experiment/figures/` | Matplotlib 그림 12개 (보고서에 11개 삽입) |
 | `experiment/run_environment.json` | 이 PC의 실측 자원 (CPU 8논리/4물리, RAM 7.72GB, CUDA 없음, Docker 없음) |
 
 벤치마크 두 건([ADMET-AI 5코어](docs/benchmark_admet_5core.md), [GNINA 단일 리간드](docs/benchmark_gnina_5core.md))은 **다른 PC**에서 측정한 속도값이며 후보 선별 결과가 아닙니다. 도킹은 CUDA가 없는 이 PC 대신 **Colab T4/CPU**에서 16.5시간에 걸쳐 돌렸습니다([notebooks/docking_colab.ipynb](notebooks/docking_colab.ipynb)).
