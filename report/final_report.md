@@ -307,6 +307,26 @@ ADMET 기준에도 한계가 있다. 참조 집단이 DrugBank 승인 약물 전
 
 근거: `docs/admet_calibration.md`, `experiment/screening_full/applicability_summary.json`, `experiment/screening_full/final_candidates.csv`, `docs/progress.md`, `docs/environment_setup.md`, `notebooks/docking_colab.ipynb`, `experiment/benchmark_admet_5core_metadata.json`, `experiment/benchmark_gnina_5core_metadata.json`.
 
+## 11. 참고문헌
+
+괄호 안은 이 보고서에서 쓴 곳이다.
+
+| # | 출처 |
+|---:|---|
+| 1 | Zdrazil B, et al. The ChEMBL Database in 2023. *Nucleic Acids Res* 2024;52:D1180. 10.1093/nar/gkad1004 (4·5장) |
+| 2 | Zak M, et al. Highly potent JAK1/2 inhibitors blocking IL-13 signaling. *Bioorg Med Chem Lett* 2019;29:1522. 10.1016/j.bmcl.2019.04.008 (PDB 6N7A 원 논문, 2·8장) |
+| 3 | McNutt AT, et al. GNINA 1.3. *J Cheminform* 2025;17:28. 10.1186/s13321-025-00973-x (8장, v1.3.3 사용) |
+| 4 | McNutt AT, et al. GNINA 1.0. *J Cheminform* 2021;13:43. 10.1186/s13321-021-00522-2 (8.1 CNN 점수 정의) |
+| 5 | Trott O, Olson AJ. AutoDock Vina. *J Comput Chem* 2010;31:455. 10.1002/jcc.21334 (8.1 `minimizedAffinity`) |
+| 6 | Swanson K, et al. ADMET-AI. *Bioinformatics* 2024;40:btae416. 10.1093/bioinformatics/btae416 (6장, v1.4.0 사용) |
+| 7 | Knox C, et al. DrugBank 6.0. *Nucleic Acids Res* 2024;52:D1265. 10.1093/nar/gkad976 (6장 보정 참조 집단) |
+| 8 | Rogers D, Hahn M. Extended-connectivity fingerprints. *J Chem Inf Model* 2010;50:742. 10.1021/ci100050t (5장 Morgan 지문) |
+| 9 | Bemis GW, Murcko MA. The properties of known drugs. 1. *J Med Chem* 1996;39:2887. 10.1021/jm9602928 (4장 골격, 5장 분할) |
+| 10 | Lipinski CA, et al. *Adv Drug Deliv Rev* 2001;46:3. 10.1016/S0169-409X(00)00129-0 (4장 Ro5) |
+| 11 | Delaney JS. ESOL. *J Chem Inf Comput Sci* 2004;44:1000. 10.1021/ci034243x (5.1 용해도 학습 데이터) |
+
+소프트웨어·자원: RDKit, PyTorch 2.14.1, RCSB PDB 6N7A, UniProt P23458, Open Targets MONDO_0008383. 내려받은 파일의 SHA-256 은 `experiment/inputs_manifest.csv` 에 있다.
+
 ---
 
 *이 PC 실측: CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음.*

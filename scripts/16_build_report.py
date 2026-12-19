@@ -28,6 +28,8 @@ BODY_PT = 11.0          # 과제 요구
 LATIN_FONT = "Calibri"
 HANGUL_FONT = "맑은 고딕"
 CONTENT_CM = 16.0       # A4 너비에서 좌우 여백을 뺀 값
+FIGURE_CM = 14.0        # 그림 폭. 본문 폭보다 좁게 둔다 — 그림 10장이
+                        # 104.7cm 를 차지해 16cm 로 두면 20쪽을 넘는다.
 INK_SOFT = RGBColor(0x66, 0x66, 0x66)
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -53,16 +55,20 @@ def set_fonts(run, size_pt: float, bold: bool = False) -> None:
     rfonts.set(qn("w:hAnsi"), LATIN_FONT)
 
 
-INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`)")
+INLINE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|\*[^*\n]+\*)")
 
 
 def add_rich_text(paragraph, text: str, size_pt: float) -> None:
-    """**굵게** 와 `코드` 만 해석한다. 보고서에 필요한 건 이 둘뿐이다."""
+    """**굵게**, `코드`, *기울임* 을 해석한다."""
     for piece in INLINE.split(text):
         if not piece:
             continue
         if piece.startswith("**") and piece.endswith("**"):
             set_fonts(paragraph.add_run(piece[2:-2]), size_pt, bold=True)
+        elif piece.startswith("*") and piece.endswith("*"):
+            run = paragraph.add_run(piece[1:-1])
+            set_fonts(run, size_pt)
+            run.italic = True
         elif piece.startswith("`") and piece.endswith("`"):
             run = paragraph.add_run(piece[1:-1])
             set_fonts(run, size_pt - 0.5)
@@ -104,7 +110,7 @@ def add_image(document, caption: str, source: Path) -> bool:
     if not source.exists():
         print(f"  그림 없음, 건너뜀  {source}")
         return False
-    document.add_picture(str(source), width=Cm(CONTENT_CM))
+    document.add_picture(str(source), width=Cm(FIGURE_CM))
     document.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
     if caption:
         paragraph = document.add_paragraph()
@@ -160,6 +166,22 @@ def build(markdown_path: Path, out_path: Path) -> dict:
             run = paragraph.add_run("\n".join(block))
             set_fonts(run, BODY_PT - 1.5)
             run.font.name = "Consolas"
+            i += 1
+            continue
+
+        if re.fullmatch(r"-{3,}|\*{3,}|_{3,}", line.strip()):
+            paragraph = document.add_paragraph()
+            paragraph.paragraph_format.space_before = Pt(6)
+            paragraph.paragraph_format.space_after = Pt(6)
+            p_pr = paragraph._p.get_or_add_pPr()
+            borders = p_pr.makeelement(qn("w:pBdr"), {})
+            bottom = borders.makeelement(qn("w:bottom"), {})
+            bottom.set(qn("w:val"), "single")
+            bottom.set(qn("w:sz"), "6")
+            bottom.set(qn("w:space"), "1")
+            bottom.set(qn("w:color"), "BFBFBF")
+            borders.append(bottom)
+            p_pr.append(borders)
             i += 1
             continue
 
