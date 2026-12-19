@@ -789,18 +789,23 @@ def figure_top_candidates() -> Path:
     if not chosen:
         raise SystemExit("그릴 수 있는 후보 구조가 없습니다.")
 
+    # 칸 비율을 분자 그림 비율에 맞춥니다. 안 맞추면 imshow 가 위아래로
+    # 흰 띠를 넣고, 그 띠만큼 분자가 작게 그려집니다. 쪽수는 그대로 쓰면서
+    # 구조만 커지는 유일한 자리라 맞춰 둘 값어치가 있습니다.
     columns = 4
     rows_count = (len(chosen) + columns - 1) // columns
+    panel_w = 10.4 / columns
+    panel_h = panel_w * (455 / 700) + 0.62      # 그림 비율 + 두 줄 캡션
     fig, axes = plt.subplots(rows_count, columns,
-                             figsize=(10.4, 2.7 * rows_count))
+                             figsize=(10.4, panel_h * rows_count))
     axes = axes.ravel() if hasattr(axes, "ravel") else [axes]
 
     for axis, (row, molecule) in zip(axes, chosen):
         Chem.rdDepictor.Compute2DCoords(molecule)
-        drawer = rdMolDraw2D.MolDraw2DCairo(460, 300)
+        drawer = rdMolDraw2D.MolDraw2DCairo(700, 455)
         options = drawer.drawOptions()
         options.clearBackground = False
-        options.bondLineWidth = 1
+        options.bondLineWidth = 2
         rdMolDraw2D.PrepareAndDrawMolecule(drawer, molecule)
         drawer.FinishDrawing()
         axis.imshow(Image.open(io.BytesIO(drawer.GetDrawingText())))

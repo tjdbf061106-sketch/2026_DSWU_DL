@@ -33,6 +33,10 @@ FIGURE_CM = 13.2        # 그림 폭. 본문 폭보다 좁게 둔다 — 그림 
                         # 두면 상한 20쪽을 넘긴다.
 INK_SOFT = RGBColor(0x66, 0x66, 0x66)
 
+# 분자 구조 그림만 본문 폭을 다 씁니다. 다른 그림은 축과 숫자라 좁혀도
+# 읽히지만, 구조식은 결합과 원자 기호가 작아지면 바로 못 읽게 됩니다.
+WIDE_FIGURES = {"top_candidates.png"}
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -111,7 +115,8 @@ def add_image(document, caption: str, source: Path) -> bool:
     if not source.exists():
         print(f"  그림 없음, 건너뜀  {source}")
         return False
-    document.add_picture(str(source), width=Cm(FIGURE_CM))
+    width_cm = CONTENT_CM if source.name in WIDE_FIGURES else FIGURE_CM
+    document.add_picture(str(source), width=Cm(width_cm))
     document.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
     if caption:
         paragraph = document.add_paragraph()
