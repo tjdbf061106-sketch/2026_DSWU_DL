@@ -37,7 +37,7 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 
 ## 3. 계산 자원 제약과 모델 선택
 
-이 PC 실측값은 CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음이다. 활성 모델은 두 타겟에 지문 MLP와 메시지 전달 GNN을 모두 학습해 비용과 성능을 재고, 스크리닝에는 지문 MLP를 썼다(5.2). 선택성이 두 예측의 차이라 아키텍처가 같아야 하고, GNN은 20만 개 라이브러리를 이 PC에서 돌릴 수 없다.
+이 PC 실측값은 CPU 8논리코어/4물리코어, RAM 7.72GB, CUDA 없음, Docker 없음이다. 활성 모델은 두 타겟에 지문 MLP와 메시지 전달 GNN을 모두 학습해 비용과 성능을 재고, 스크리닝에는 지문 MLP를 썼다(5.1). 선택성이 두 예측의 차이라 아키텍처가 같아야 하고, GNN은 20만 개 라이브러리를 이 PC에서 돌릴 수 없다.
 
 | 벤치마크 | 환경 | 값 | 주의 |
 |---|---|---|:---|
@@ -73,20 +73,7 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 
 ## 5. 사용한 모델별 입력·출력·검증 분할·성능·역할
 
-### 5.1 용해도 회귀
-
-ESOL MLP를 교육용 기준 모델로 학습했다(Scaffold 분리, test MAE 0.700, R² 0.846). logS > -4.0으로 449개 중 124개가 통과했다.
-
-| 지표 | 값 |
-|---|---:|
-| 분할 | Scaffold 분리 |
-| test MAE | 0.700 |
-| test R² | 0.846 |
-| logS > -4.0 통과 | 124 / 449 |
-
-근거: `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv`.
-
-### 5.2 활성 모델 — 두 구조를 두 타겟에 모두 학습
+### 5.1 활성 모델 — 두 구조를 두 타겟에 모두 학습
 
 ChEMBL에서 엄격한 필터(IC50/Ki/Kd, relation '=', 단위 nM, pChEMBL 존재, 유효성 주석 없음)로 모았다. 분할은 골격 단위(fold = sha256(scaffold) % 10, test=0, valid=1, train≥2)이고, JAK1·JAK2 공통 화합물이 같은 fold로 가도록 규칙을 공유해 선택성 비교가 한쪽 모델의 학습 화합물 위에서 계산되지 않게 했다. 분할 간 골격 겹침은 0이다.
 
@@ -108,7 +95,7 @@ GNN이 두 타겟 모두에서 앞섰지만 폭이 비용에 못 미친다. JAK1
 
 근거: `experiment/activity_data/JAK1_activities.csv`, `experiment/activity_data/JAK2_activities.csv`, `experiment/activity_model/JAK1_model_summary.json`, `experiment/activity_model/JAK2_model_summary.json`.
 
-### 5.3 활성 예측 대 실측
+### 5.2 활성 예측 대 실측
 
 JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 따라가지만 동일 선상에 있지는 않다.
 
@@ -116,7 +103,7 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 
 근거: `experiment/activity_model/JAK1_test_predictions.csv`, `experiment/figures/activity_parity.png`.
 
-### 5.4 선택성 점수와 후보 확정
+### 5.3 선택성 점수와 후보 확정
 
 선택성 점수는 예측 JAK1 pChEMBL − 예측 JAK2 pChEMBL다. 두 값을 뺐기 때문에 두 예측의 오차가 함께 커진다. 개별 활성 상관이 JAK1 r=0.855, JAK2 r=0.865인데 선택성은 r=0.505로 떨어진다. 105만 개 대표 채점에 315.7초(약 3,327개/초)가 걸렸다. 예측 JAK1 ≥ 7.0인 화합물만 남기고 선택성이 높은 순으로 2,000개를 확정했다. 선별된 후보의 예측 선택성은 1.62–3.82다.
 
@@ -134,6 +121,18 @@ JAK1 테스트셋에서 예측과 실측을 비교했다. 예측이 실측을 �
 ![선택성 분포](../experiment/figures/selectivity_distribution.png)
 
 근거: `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/selectivity_shortlist.csv`, `experiment/figures/selectivity_distribution.png`.
+
+### 5.4 용해도 회귀 — 수업 예제 기준선 재현 (후보 선별에 쓰지 않음)
+
+수업 예제의 ESOL(Delaney) MLP를 같은 512개 표본에 돌렸다. 후보를 고르려는 것이 아니라 **같은 입력에 같은 답이 나오는지 보려는 검산**이고, Ro5 통과가 예제와 453개로 일치했다. 대표 수 차이(449 대 442)는 골격당 2개를 남기는 규칙 차이다. 290만 전수 스크리닝과 9장 후보에는 쓰지 않았다.
+
+| 지표 | 값 | 예제 |
+|---|---:|---:|
+| test MAE | 0.700 | 0.70 |
+| test R² | 0.846 | 미보고 |
+| logS > -4.0 통과 | 124 / 449 | 121 / 442 |
+
+근거: `experiment/screening/solubility_metrics.json`, `experiment/screening/solubility.csv`.
 
 ## 6. ADMET 기준값 보정
 
@@ -307,7 +306,7 @@ REINVENT4 4.8.24를 두 방식으로 돌렸다. 하나는 PubChem prior에서 �
 | 생성 시간 (CPU) | 75초 | 23분 35초 | seed 13 |
 | 유효·고유 SMILES | 4,875 | 1,647 | RDKit 파싱 + 중복 제거 |
 | Ro5 통과 | 4,477 | 1,424 | 위반 1개 이하 — 4장과 동일 |
-| 예측 JAK1 ≥ 7.0 | 45 (1.01%) | 1,077 (75.6%) | 5.4와 동일한 모델·기준 |
+| 예측 JAK1 ≥ 7.0 | 45 (1.01%) | 1,077 (75.6%) | 5.3과 동일한 모델·기준 |
 | 고리 뼈대 | 2,199종 | 363종 | generic framework |
 | 라이브러리와 겹친 구조 | 1개 | 5개 | 대표 1,050,446개와 대조 |
 
@@ -356,7 +355,7 @@ ADMET 기준에도 한계가 있다. 참조 집단이 DrugBank 승인 약물 전
 | 9 | Bemis GW, Murcko MA. The properties of known drugs. 1. *J Med Chem* 1996;39:2887. 10.1021/jm9602928 (4장 골격, 5장 분할) |
 | 10 | Lipinski CA, et al. *Adv Drug Deliv Rev* 2001;46:3. 10.1016/S0169-409X(00)00129-0 (4장 Ro5) |
 | 11 | Loeffler HH, et al. Reinvent 4: Modern AI-driven generative molecule design. *J Cheminform* 2024;16:20. 10.1186/s13321-024-00812-5 (10장, v4.8.24 사용) |
-| 12 | Delaney JS. ESOL. *J Chem Inf Comput Sci* 2004;44:1000. 10.1021/ci034243x (5.1 용해도 학습 데이터) |
+| 12 | Delaney JS. ESOL. *J Chem Inf Comput Sci* 2004;44:1000. 10.1021/ci034243x (5.4 용해도 학습 데이터) |
 
 소프트웨어·자원: RDKit, PyTorch 2.14.1, RCSB PDB 6N7A, UniProt P23458, Open Targets MONDO_0008383, REINVENT4 prior 2종 — de novo · Mol2Mol (Zenodo 10.5281/zenodo.15641296). 내려받은 파일의 SHA-256 은 `experiment/inputs_manifest.csv` 에 있다.
 

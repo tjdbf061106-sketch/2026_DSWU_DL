@@ -62,3 +62,6 @@ configs/*.local.yaml
 # variable, never in a file the repository tracks.
 .baze/
 .opencode/auth.json
+
+# 수업 교안(.pptx 등)은 교수님 자료다. 저장소에 올리지 않는다.
+/교안/
