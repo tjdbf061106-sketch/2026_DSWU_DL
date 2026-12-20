@@ -124,4 +124,9 @@ GNINA는 설정이 틀려도 그럴듯한 숫자를 돌려줍니다. 답을 아�
 python -I scripts/06_dock_gnina.py --validate
 ```
 
-현재 **Docker 미설치로 실행 불가**합니다. 설치 후 가장 먼저 할 일입니다.
+위 명령은 Docker 를 요구하고 이 PC 에는 Docker 가 없습니다. 그래서 같은 검증을
+**Colab 에서 GNINA 릴리스 바이너리로** 돌렸습니다 — `notebooks/docking_colab.ipynb`
+의 5단계이고, 통과해야만 후보 도킹으로 넘어갑니다.
+
+**통과했습니다. 1순위 포즈 RMSD 0.316 Å** (기준 2.0 Å 이하).
+결과와 입력 해시는 `experiment/docking/redock_KEV_result.json` 에 있습니다.

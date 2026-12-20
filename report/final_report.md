@@ -14,6 +14,8 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 | 예측 JAK1 ≥ 7.0 + 선택성 순 | 2,000 |
 | 그중 in_training | 236 (11.8%) |
 
+화학 공간은 REINVENT4로 한 번 더 넓혔다. 씨앗 없이 만든 분자와 위 네 화합물을 씨앗으로 만든 분자를 **같은 필터**에 넣어 비교한 결과가 10장이다.
+
 근거: `experiment/screening_full/full_library_summary.json`, `experiment/screening_full/selectivity_summary.json`, `experiment/screening_full/admet_summary.json`, `experiment/screening_full/applicability_summary.json`.
 
 ## 2. 질병·하위유형·타겟·안티타겟·PDB 구조 선정 근거

@@ -43,7 +43,7 @@ def to_python(source: str) -> str:
 
 def main() -> int:
     path = REPO / (sys.argv[1] if len(sys.argv) > 1
-                   else "notebooks/gnina_docking_colab.ipynb")
+                   else "notebooks/docking_colab.ipynb")
     notebook = json.loads(path.read_text(encoding="utf-8"))
     cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
 

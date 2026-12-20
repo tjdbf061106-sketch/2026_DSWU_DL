@@ -242,15 +242,28 @@ reasoning 수준을 Skill 에 지정할 것.
 
 ## 제출 직전 재현 테스트 (2026-12-20)
 
-GitHub 에서 다시 clone(`cf96d0a`, 213개 파일)해 측정했습니다.
+제출 커밋 `c8a6b47` 을 GitHub 에서 새로 clone(225개 파일)해 측정했습니다.
+clone 안에서 돌린 뒤 `git status` 로 무엇이 바뀌었는지 센 값입니다.
 
 | 검사 | 결과 |
 |---|---|
-| `13_check_skill_references.py` | 182개 전부 정상, 깨짐 0 |
+| `13_check_skill_references.py` | **190개 전부 정상, 깨짐 0** |
 | `08_make_figures.py` | 그림 11개 **바이트까지 동일** |
 | `26_figure_generated.py` | 그림·비교 JSON **바이트까지 동일** |
-| `16_build_report.py` | 20쪽 · 표 20 · 그림 11, 본문 글자 **동일**(sha256 일치) |
+| `16_build_report.py` | **20쪽 · 표 20 · 그림 11**, 본문 글자 **sha256 일치** |
+| `15_check_notebook.py` | 코드 셀 4개, 문법 오류 0 |
+| `09_score_selectivity.py` (de novo) | 45개, 같은 범위 |
+| `11_applicability_domain.py` (de novo) | 93.3% 외삽 · 학습 화합물 0개 |
+| `09_score_selectivity.py` (Mol2Mol) | **1,077개, 선택성 −0.035~3.337** |
+| `11_applicability_domain.py` (Mol2Mol) | **27.4% 외삽 · 학습 화합물 0개** |
 | `25_evaluate_generated.py` | 4,477개 통과·뼈대 2,199종까지 동일 |
+
+clone 에서 바뀐 파일은 `final_report.docx` 와 요약 JSON 2개뿐이고, JSON 의
+차이는 `*_at_utc`·`timing_seconds`·`molecules_per_second` 네 줄입니다.
+`final_candidates.csv` 와 `selectivity_shortlist.csv` 는 **바이트까지 같습니다.**
+
+필요한 파이썬 패키지는 `requirements*.txt` 에 있습니다. 맨 파이썬으로 돌리면
+`pandas` 부터 없다고 멈추므로 가상환경을 먼저 만들어야 합니다.
 
 `25_evaluate_generated.py` 의 신규성 비교만 재현되지 않습니다. 대조 대상인
 `data/screening_full/representatives.csv`(205 MB)가 저장소에 없기 때문입니다.

@@ -113,7 +113,7 @@ REINVENT4 는 두 방식으로 돌렸습니다. 목표를 모르는 de novo 는 
 6. `skill/SKILL.md`를 **`solar-pro4`** 에 주어(`reasoning_effort` **`max`**) `report/final_report.md`를 쓰게 한 뒤, `scripts/16_build_report.py`로 DOCX를 만듭니다. 11pt와 쪽수 상한은 이 스크립트가 맡습니다. 모델·reasoning 지정 근거는 `skill/SKILL.md`의 "실행 설정"에 있고, `solar-mini-4.5`는 검증한 게이트웨이에 없어 쓰지 않습니다.
 7. `scripts/13_check_skill_references.py`로 Skill이 가리키는 파일이 모두 있는지 확인합니다.
 
-새 폴더에 clone한 뒤 4·5·7번과 보고서 변환을 다시 돌려, 그림 11개가 바이트까지 같고 보고서 본문 글자가 sha256까지 같은 것을 확인했습니다(2026-12-20, `cf96d0a`). 결과는 [docs/progress.md](docs/progress.md)에 있습니다.
+제출 커밋 `c8a6b47` 을 새 폴더에 clone해 4·5·7번과 보고서 변환을 다시 돌렸습니다. 그림 11개가 바이트까지 같고, 보고서는 20쪽·표 20·그림 11에 본문 글자가 sha256까지 같으며, 생성 분자 재평가도 de novo 45개·Mol2Mol 1,077개로 같습니다. clone에서 달라지는 것은 DOCX 바이너리와 요약 JSON의 시각·실행시간 네 줄뿐입니다(2026-12-20). 검사별 결과는 [docs/progress.md](docs/progress.md)에 있습니다.
 
 활성 모델 가중치 4개(11 MB)는 저장소에 넣어 두었으므로 clone 직후 바로 채점할 수 있습니다. 저장소에 **없는** 것은 용량 때문에 제외한 `data/`(205 MB)뿐이고, 그래서 5번의 신규성 비교만 clone에서 건너뜁니다. 스크립트가 그 사실을 출력으로 알려 줍니다.
 
