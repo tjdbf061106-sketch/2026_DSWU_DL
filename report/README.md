@@ -19,7 +19,7 @@ python scripts/16_build_report.py        # final_report.md → final_report.docx
 
 | 항목 | 요구 | 측정값 | 확인 방법 |
 |---|---|---|---|
-| 쪽수 | 20쪽 이하 | **20쪽** (마지막 쪽 73% 사용) | Word COM `Document.ComputeStatistics(2)` (2026-12-20) |
+| 쪽수 | 20쪽 이하 | **20쪽** (마지막 쪽 84% 사용) | Word COM `Document.ComputeStatistics(2)` (2026-12-20) |
 | 본문 글자 크기 | 11pt | **11pt** | `scripts/16_build_report.py`의 `BODY_PT = 11.0` |
 | 그림 | 누락 없음 | **11개 삽입** | 변환 시 "그림 없음" 경고 0건 |
 | 표 | — | 20개 (참고문헌 포함) | 변환 로그 |
@@ -36,12 +36,12 @@ python scripts/16_build_report.py        # final_report.md → final_report.docx
 
 | 요소 | 크기 | 근거 |
 |---|---:|---|
-| **본문 단락** | **11pt** (154) | 과제 요구 |
-| 제목 | 12 · 13.5 · 16pt (24) | 제목은 본문보다 큽니다 |
-| 표 안 텍스트 | 10pt (350) | 본문이 아닌 표 조판 |
-| 표 안 인라인 코드 | 9.5pt (14) | 표 글자보다 0.5pt 작게 |
-| 본문 인라인 코드 | 10.5pt (74) | Consolas가 같은 크기에서 더 크게 보이기 때문 |
-| 그림 캡션 | 9pt (10) | 캡션은 본문이 아닙니다 |
+| **본문 단락** | **11pt** (171) | 과제 요구 |
+| 제목 | 12 · 13.5 · 16pt (25) | 제목은 본문보다 큽니다 |
+| 표 안 텍스트 | 10pt (402) | 본문이 아닌 표 조판 |
+| 표 안 인라인 코드 | 9.5pt (15) | 표 글자보다 0.5pt 작게 |
+| 본문 인라인 코드 | 10.5pt (79) | Consolas가 같은 크기에서 더 크게 보이기 때문 |
+| 그림 캡션 | 9pt (11) | 캡션은 본문이 아닙니다 |
 
 본문보다 작은 것은 표·캡션·코드뿐이고, 본문 단락 중 11pt가 아닌 것은 없습니다.
 
@@ -50,6 +50,16 @@ python scripts/16_build_report.py        # final_report.md → final_report.docx
 넘깁니다. 그래서 10pt를 유지합니다. 그래도 올려야 한다면
 `scripts/16_build_report.py`의 `add_rich_text(paragraph, cell_text, BODY_PT - 1)` 에서
 `- 1` 을 지우고 다시 변환한 뒤 **반드시 쪽수를 다시 재십시오.**
+
+## 5장 순서
+
+5장은 **활성 모델(5.1)로 시작하고 용해도 회귀를 5.4로 내렸습니다.** 용해도
+ESOL MLP 는 수업 예제가 쓴 기준선이라, 모델 장을 그것으로 열면 이 프로젝트가
+한 일이 뒤로 밀립니다. 5.4 제목에 "수업 예제 기준선 재현 (후보 선별에 쓰지
+않음)" 을 적어 두었고, 예제와 겹치는 범위는
+[`reference/teacher_example/README.md`](../reference/teacher_example/README.md)에
+항목별로 정리했습니다. 이 순서는 `skill/SKILL.md` 의 권장 구조에도 적혀 있어
+보고서를 다시 생성해도 같은 순서로 나옵니다.
 
 ## 그림 폭
 
@@ -64,9 +74,10 @@ python scripts/16_build_report.py        # final_report.md → final_report.docx
 
 ## 내용 검증
 
-보고서의 수치·후보 ID·도킹 결과는 `experiment/`의 원본 산출물과 대조했습니다(24/24,
-지어낸 ChEMBL ID 0개). 12장 참고문헌의 12건은 PubMed와 RCSB에서 저자·학술지·연도·권·
-쪽·DOI를 하나씩 확인한 것이며 지어낸 항목은 없습니다. 어느
+보고서의 수치는 `experiment/`의 원본 JSON·CSV와 기계로 대조합니다(2026-12-20 기준
+10장 수치 **15/15 일치**, 보고서가 든 ChEMBL ID **4개 전부 실재**, 지어낸 ID 0개).
+12장 참고문헌의 12건은 PubMed와 RCSB에서 저자·학술지·연도·권·쪽·DOI를 하나씩
+확인한 것이며 지어낸 항목은 없습니다. 어느
 문장이 어느 파일에 근거하는지는 [`skill/evidence_map.md`](../skill/evidence_map.md)에
 정리되어 있고, 각 장 끝의 "근거:" 줄이 같은 파일을 가리킵니다.
 `scripts/13_check_skill_references.py` 가 그 참조가 전부 실재하는지 확인합니다.
