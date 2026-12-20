@@ -1,8 +1,17 @@
 # AI 기반 Virtual Screening 기말 프로젝트
 
-> 이 PC의 실행 환경 구성과 실측 자원은 [docs/environment_setup.md](docs/environment_setup.md)에 있습니다.
+> | 찾는 것 | 파일 |
+> |---|---|
+> | **최종 보고서 (제출물)** | **[report/final_report.docx](report/final_report.docx)** — 20쪽, 본문 11pt |
+> | 그 원본 마크다운 | [report/final_report.md](report/final_report.md) |
+> | 보고서를 쓰는 Skill | [skill/SKILL.md](skill/SKILL.md) — 실행 모델과 reasoning 이 맨 위에 적혀 있습니다 |
+> | 쓰기 전 검산 Skill | [skill/screening-report/SKILL.md](skill/screening-report/SKILL.md) — 숫자가 저장소 안에서 맞는지 보는 관문입니다 |
+> | 어느 단계가 끝났는지 | [docs/progress.md](docs/progress.md) |
+> | 이 PC의 실측 자원 | [docs/environment_setup.md](docs/environment_setup.md) |
 >
-> 수업 파이프라인을 반영한 실행 준비 문서는 [docs/final_project_preparation.md](docs/final_project_preparation.md)에 있습니다. 수업 예제 결과는 실제 결과와 분리되어 있으며, 보고서 검증 Skill은 [skill/screening-report/SKILL.md](skill/screening-report/SKILL.md)입니다.
+> [docs/final_project_preparation.md](docs/final_project_preparation.md) 는 2026-11-23
+> 시점의 준비 기록이고 **현재 상태가 아닙니다.** 수업 예제 결과는 실제 결과와
+> 분리돼 있습니다([reference/teacher_example/](reference/teacher_example/README.md)).
 
 딥러닝/AI 모델로 **류마티스 관절염 JAK1** 억제 후보를 가상 스크리닝한 기말 프로젝트 저장소입니다. ChEMBL 화합물을 활성 예측·ADMET·GNINA 도킹으로 좁혔고, 최종 보고서는 Solar Pro4가 `skill/`의 지침과 `experiment/`의 증거 파일을 읽어 작성합니다.
 
@@ -19,17 +28,19 @@
 
 ```text
 .
-├── configs/       # 타겟·모델·경로·시드·필터 설정 템플릿
-├── docs/          # 요구사항, 계획 및 의사결정 기록
-├── experiment/    # 실제 실행의 입력 목록, 결과 CSV, 도표, 메타데이터
+├── experiment/    # 실제 실행의 입력 목록, 결과 CSV, 도표, 메타데이터  ← 필수
+├── skill/         # Solar Pro4 보고서 생성 지침과 증거 연결표          ← 필수
+├── report/        # 최종 DOCX와 그 원본 마크다운                      ← 필수
+├── docs/          # 요구사항, 결정 기록, 타겟 후보 감사(target_selection_audit/)
+├── scripts/       # 전처리·예측·통합·시각화 실행 코드 (34개)
 ├── notebooks/     # Colab 도킹 노트북 (CUDA 없는 PC를 대신한 실행 경로)
-├── report/        # Solar Pro4가 작성한 최종 DOCX와 그 원본 마크다운
-├── reference/     # 수업 예제와 실제 결과를 분리해 설명하는 참고 기록
-├── scripts/       # 전처리·예측·통합·시각화 실행 코드
-├── skill/         # Solar Pro4 보고서 생성을 위한 지침과 증거 연결표
+├── reference/     # 수업 예제와 실제 결과를 분리해 설명하는 기록
+├── configs/       # 설정 템플릿 — 이 프로젝트는 쓰지 않았습니다(configs/README.md)
+├── .opencode/     # opencode 가 Skill 을 찾는 위치 (skill/ 의 사본)
+├── opencode.json  # Solar Pro4 게이트웨이·모델 설정 (키는 환경변수)
 ├── .gitignore
 ├── README.md
-└── requirements.txt
+└── requirements*.txt
 ```
 
 `experiment/`, `skill/`, `report/`는 과제의 필수 제출 폴더입니다. 각 역할과 산출물은 [docs/project_requirements.md](docs/project_requirements.md)에 정리했습니다.
