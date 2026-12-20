@@ -9,7 +9,7 @@
 
 | 항목 | 결정 | 근거 |
 |---|---|---|
-| 질병·타겟 | 류마티스 관절염 · **JAK1** (억제) | [target_selection.md](target_selection.md). 후보 27개 감사 후 JAK2 선택성 축 때문에 선택 |
+| 질병·타겟 | 류마티스 관절염 · **JAK1** (억제) | [target_selection.md](target_selection.md). 질환·타겟 22개 감사 후 JAK2 선택성 축 때문에 선택 |
 | 안티타겟 | **JAK2** | 선택성 점수 = 예측 JAK1 − 예측 JAK2 |
 | PDB 구조 | **6N7A** 체인 B (백업 6N77) | [receptor_preparation.md](receptor_preparation.md). 재도킹 RMSD 0.316 Å 통과 |
 | 라이브러리 | ChEMBL 37 전체 2,897,819행 | Ro5 1위반 허용, 골격당 대표 2개 |

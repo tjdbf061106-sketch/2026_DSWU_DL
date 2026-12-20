@@ -1,19 +1,31 @@
-# 최종 질병·타겟 선정 감사
+# 질환·타겟 후보 감사 — 2026-11-18 기록
 
-_2026-11-18 공식 ChEMBL/RCSB 조회와 로컬 벤치마크를 바탕으로 한 재현 가능한 후보 평가_
-
-> **이 문서는 2026-11-18 시점의 후보 조사 기록이다. 최종 선택은 여기 권고한 BACE1이
-> 아니라 JAK1이다.** 바꾼 이유(JAK2 안티타겟으로 선택성 축을 계산할 수 있다는 것)와
-> 최종 선정 근거는 [`docs/target_selection.md`](../docs/target_selection.md)에 있다.
-> 이 폴더는 그 결정 이전에 어떤 범위를 살펴봤는지 남기기 위해 보존한다.
+> **읽는 법.** 이 폴더는 타겟을 **고르기 전에** 어떤 범위를 살펴봤는지 남긴
+> 기록입니다. 결과 폴더가 아닙니다.
+>
+> | | |
+> |---|---|
+> | 이 감사가 권고한 것 | 알츠하이머병 — **BACE1** |
+> | 이 프로젝트가 고른 것 | 류마티스 관절염 — **JAK1** (안티타겟 JAK2) |
+> | 바꾼 이유 | 이 감사가 JAK1에 조건으로 붙인 "선택성 필요"가 오히려 축이 됐습니다. JAK2를 안티타겟으로 두면 선택성을 주장하지 않고 **계산**할 수 있습니다 |
+> | 최종 선정 근거 | [`docs/target_selection.md`](../target_selection.md) |
+>
+> 아래 본문은 2026-11-18 당시의 판단을 **고치지 않고** 둔 것입니다. 그래야
+> 무엇을 보고 무엇을 바꿨는지 대조할 수 있습니다.
 
 ---
 
-## 📋 결론
+## 📋 2026-11-18 당시의 권고 (채택하지 않음)
 
-이번 기말 프로젝트 권고 주제는 **알츠하이머병 — BACE1**이다. 이는 임상 효능의 확정이 아니라, 활성 데이터·리간드 결합 구조·BBB·선택성·GNINA·ADMET·REINVENT를 정직하게 연결할 수 있다는 프로젝트 구현성 판단이다.
+당시 권고는 **알츠하이머병 — BACE1**이었다. 임상 효능의 확정이 아니라, 활성
+데이터·리간드 결합 구조·BBB·선택성·GNINA·ADMET·REINVENT를 정직하게 연결할 수
+있다는 구현성 판단이었다. **이 권고는 채택되지 않았다** — 위 표를 보라.
 
 ## 📊 전체 비교표
+
+질환·타겟 조합 **22개**를 놓고 비교했고, 그중 **21개 표적**의 활성 수를 ChEMBL
+API 로 실제 조회했다(`results/chembl_activity_counts.csv`). NMDA/GABA-A 는 단일
+표적 ID 를 확정하지 못해 조회하지 않았다.
 
 `엄격 레코드`는 IC50/Ki/Kd, `=`, nM, 값 존재, 유효성 코멘트 없음으로 필터한 활동 **레코드 수**다. 고유 화합물 수는 아직 측정하지 않았다. `확인` 구조는 RCSB에서 리간드 존재까지 확인했다.
 
@@ -42,7 +54,7 @@ _2026-11-18 공식 ChEMBL/RCSB 조회와 로컬 벤치마크를 바탕으로 한
 | 양극성 | DRD2/GSK3B | 217/262 | 13,178/5,412 | 미감사 | 위험: 이중 표적 |
 | PBA | SIGMAR1 | CHEMBL287 | 4,325 | 미감사 | 위험: 질환 연결 약함 |
 
-## 🎯 TOP 5
+## 🎯 그때의 TOP 5 (참고용 — 최종 선택은 이 목록의 JAK1 쪽으로 갔다)
 
 1. 알츠하이머 — BACE1: 데이터·구조·BBB·BACE2 선택성 축
 2. 다발성 경화증 — BTK: 풍부한 데이터와 ibrutinib 구조
@@ -67,8 +79,8 @@ Python 3.11+ 표준 라이브러리만 필요하다. `python run_target_audit.py
 
 - [요청 명세](PROMPT.md)
 - [방법·판단 로그](METHOD.md)
-- [기존 ChEMBL 감사 결과](../experiment/chembl_activity_count_audit.csv)
-- [기존 RCSB 감사 결과](../experiment/rcsb_top5_structure_audit.csv)
+- [기존 ChEMBL 감사 결과](../../experiment/chembl_activity_count_audit.csv)
+- [기존 RCSB 감사 결과](../../experiment/rcsb_top5_structure_audit.csv)
 
 [^1]: ChEMBL REST API. https://www.ebi.ac.uk/chembl/api/data/activity.json
 [^2]: RCSB PDB Data API. https://data.rcsb.org/rest/v1/

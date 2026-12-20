@@ -24,7 +24,7 @@ ChEMBL 제공 290만 개 화합물에서 시작해 리간드 기반 예측과 AD
 
 | 항목 | 근거 | 값/사실 |
 |---|---|---|
-| 후보 범위 | `target_selection_audit/README.md` | 후보 27개 조사 → JAK1 (JAK2 선택성 축) |
+| 후보 범위 | `docs/target_selection_audit/README.md` | 질환·타겟 22개 비교(21개 ChEMBL 조회) → JAK1 (JAK2 선택성 축) |
 | 질병 | `docs/target_selection.md` | 류마티스 관절염 MONDO_0008383 |
 | 하위유형 | `docs/target_selection.md` | csDMARD 불충분 반응, 중등도–중증 활동성 |
 | 타겟 | `experiment/target_audit/target_candidates.csv` | JAK1, RA 연관 0.719, 임상 근거 0.993 |

@@ -2,6 +2,9 @@
 
 저장소의 virtual-screening 파이프라인과 요구사항을 감사하고, 최종 확정 전 27개 질환·타겟 후보를 독립적으로 평가한다.
 
+> **이 27은 요청한 범위이고, 실제 비교표에 오른 것은 22개 조합(ChEMBL 조회 21개 표적)이다.**
+> 결과 수로 27을 쓰지 말 것. `README.md` 의 표와 `results/chembl_activity_counts.csv` 가 실제 수다.
+
 - ChEMBL API와 RCSB PDB로 target ID, 활동 레코드, 엄격 IC50/Ki/Kd, 구조·리간드 상태를 조사한다.
 - 확인하지 못한 수치와 고유 화합물 수는 생성하지 않고 `미검증`으로 쓴다.
 - GNINA, logS/logP, ADMET, BBB, QSAR/GNN, 선택성, REINVENT의 역할을 중복 없이 평가한다.
